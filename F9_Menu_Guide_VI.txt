@@ -1,0 +1,79 @@
+========================================================================
+  HD2 WEAPON CHARM STUDIO v3.5 - HƯỚNG DẪN MENU TRONG GAME (F9 · v3.2.4)
+========================================================================
+
+YÊU CẦU:
+  - Chef Shared Loader >= 1.4.0
+  - Hoạt động trên TẤT CẢ súng Primary, Secondary và Support (0 xung đột)
+  - Tự động ẩn charm trên súng vứt dưới đất để giữ FPS tối đa
+
+CÁCH MỞ MENU:
+  Nhấn [F9] trong game -> chọn "WEAPON CHARM STUDIO"
+
+PHÍM ĐIỀU KHIỂN:
+  [F9]            Mở / Đóng bảng menu mod
+  [Lên / Xuống]   Di chuyển chọn mục
+  [Trái / Phải]   Kéo thanh trượt / Đổi lựa chọn / Mở hoặc Gập nhóm mục
+  [Enter]         Kích hoạt nút bấm hoặc gán phím tắt (Hotkey)
+  [Delete]        Đặt lại dòng đang chọn về mặc định (tắt Hotkey -> OFF)
+
+------------------------------------------------------------------------
+1. CURRENT GUN (AUTO-SAVED PER WEAPON) — SÚNG ĐANG CẦM (TỰ LƯU RIÊNG)
+------------------------------------------------------------------------
+Tự động nhận diện chính xác khẩu súng bạn đang cầm trên tay. Mọi chỉnh
+sửa áp dụng ngay lập tức và TỰ ĐỘNG LƯU riêng cho đúng khẩu súng đó
+(không cần bấm nút Save). Khi đổi súng (phím 1 / 2 / 3), bảng menu tự
+chuyển sang thông số đã lưu của khẩu súng mới cầm.
+
+  * Charm                     : Chọn charm riêng cho khẩu đang cầm
+                                (hoặc để "Use Default" dùng charm chung).
+  * Show On This Gun          : Bật / Tắt charm riêng cho đúng khẩu này.
+  * Size (%)                  : Chỉnh kích thước charm (30% - 240%).
+  * Left (-) / Right (+)      : Dịch sang trái / phải theo mm
+                                (mặc định nằm sát bên trái thân súng).
+  * Back (-) / Forward (+)    : Lùi về báng (-) / Tiến ra đầu nòng (+) mm.
+  * Down (-) / Up (+)         : Hạ xuống (-) / Nâng lên (+) theo mm.
+  * Rotate Yaw (deg)          : Xoay mặt charm trái/phải (-180 đến +180°).
+
+------------------------------------------------------------------------
+2. GLOBAL SETTINGS — CÀI ĐẶT CHUNG
+------------------------------------------------------------------------
+  * Default Charm             : Charm mặc định cho mọi khẩu súng chưa
+                                chọn charm riêng ("Use Default").
+  * Animation Speed           : Tốc độ chuyển động (0.0 = đứng yên,
+                                1.0 = tốc độ gốc, tối đa 2.5).
+  * Show On                   : Chế độ hiển thị (mọi súng rơi dưới đất
+                                như EAT-17 luôn tự động ẩn để nhẹ game):
+      - "My Equipped Guns"    : (Mặc định) Chỉ hiện trên súng đang trang
+                                bị trên người bạn (cầm tay + đeo lưng/hông).
+      - "Held Gun Only"       : Chỉ hiện duy nhất 1 khẩu đang cầm trên tay.
+      - "All Equipped (Co-op)": Hiện trên súng trang bị của bạn & đồng đội
+                                (trong bán kính 30m, tối đa 10 charm).
+  * Quick Switch Charm Hotkey : (Mặc định: OFF) Chọn dòng này -> bấm phím
+                                bất kỳ (phím đơn, tổ hợp như Ctrl+F6 hoặc
+                                nút tay cầm) để gán phím tắt. Sau khi đóng
+                                menu F9, bấm phím này để ĐỔI NHANH sang
+                                model kế tiếp mà vẫn GIỮ NGUYÊN 100% vị
+                                trí, kích thước, góc xoay đã cài cho khẩu
+                                súng đó! (Tự động lưu riêng cho từng súng.)
+
+------------------------------------------------------------------------
+3. MORE: TILT, RESET & COPY   (nhấn [Mũi tên Phải] để mở rộng)
+------------------------------------------------------------------------
+  * Tilt Pitch (deg)          : Nghiêng charm tới / lui cho khẩu đang cầm.
+  * Tilt Roll (deg)           : Nghiêng charm sang trái / phải cho khẩu này.
+  * Reset This Gun To Default : Đưa khẩu đang cầm về vị trí mặc định ban đầu.
+  * Use This Position As      : Sao chép vị trí / kích thước / góc xoay của
+    Default For All Guns        khẩu đang cầm làm mặc định cho mọi súng mới.
+  * Previous Charm Hotkey     : (Mặc định: OFF) Phím tắt lùi về model charm
+                                trước đó (giữ nguyên vị trí đã cài).
+  * Toggle Charm On/Off Hotkey: (Mặc định: OFF) Phím tắt bật/tắt nhanh charm
+                                trên khẩu súng đang cầm không cần mở F9.
+
+------------------------------------------------------------------------
+4. MORE: WEAPON GROUPS (ON / OFF)   (nhấn [Mũi tên Phải] để mở rộng)
+------------------------------------------------------------------------
+  * Primary Guns              : Bật / Tắt charm cho toàn bộ súng chính.
+  * Secondary Guns (Pistols)  : Bật / Tắt charm cho toàn bộ súng phụ (lục).
+  * Support Guns (Heavy)      : Bật / Tắt charm cho toàn bộ súng hỗ trợ.
+========================================================================

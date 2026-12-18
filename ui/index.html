@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HD2 Weapon Charm Studio — Multi-Charm Pack Builder</title>
+<style>
+  :root {
+    --bg: #0d1016;
+    --panel: #151a22;
+    --panel2: #1c2330;
+    --border: #2a3445;
+    --gold: #f5d142;
+    --gold2: #ffd95e;
+    --text: #e8eef7;
+    --muted: #8b99ad;
+    --ok: #38d39f;
+    --err: #ff5c72;
+    --accent: #4aa3ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.42;
+  }
+  header {
+    background: linear-gradient(90deg, #131820, #1b2230);
+    border-bottom: 2px solid var(--gold);
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 19px; letter-spacing: .5px; color: var(--gold); }
+  header .sub { font-size: 12px; color: var(--muted); }
+  .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--panel2); border: 1px solid var(--border);
+    padding: 5px 12px; border-radius: 999px; font-size: 12px; color: var(--muted);
+  }
+  .pill.busy { border-color: var(--gold); color: var(--gold); }
+  .pill.ok { border-color: var(--ok); color: var(--ok); }
+  .pill.err { border-color: var(--err); color: var(--err); }
+
+  /* HERO IMPORT LEFT (~60%) + COMPACT LIBRARY/CONSOLE RIGHT (~40%) */
+  main {
+    display: grid;
+    grid-template-columns: minmax(640px, 1.5fr) minmax(370px, 1fr);
+    gap: 18px;
+    padding: 16px 22px 24px;
+    max-width: 1700px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 1120px) { main { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card.hero {
+    border-color: rgba(245, 209, 66, 0.35);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32);
+  }
+  .card h2 {
+    font-size: 13.5px; text-transform: uppercase; letter-spacing: .8px;
+    color: var(--gold); margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; margin-top: 9px; }
+  input[type="text"], input[type="number"], select {
+    width: 100%; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 7px 10px; font-size: 13px; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--gold); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .import-subgrid {
+    display: grid;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 14px;
+    margin-top: 10px;
+    align-items: start;
+  }
+  @media (max-width: 820px) { .import-subgrid { grid-template-columns: 1fr; } }
+
+  button {
+    background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 7px 12px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: .15s; white-space: nowrap;
+  }
+  button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary {
+    background: var(--gold); color: #12151b; border-color: var(--gold);
+  }
+  button.primary:hover:not(:disabled) { background: var(--gold2); color: #12151b; }
+  button.accent {
+    background: rgba(74, 163, 255, 0.16); border-color: var(--accent); color: #9fd0ff;
+  }
+  button.accent:hover:not(:disabled) { background: rgba(74, 163, 255, 0.28); color: #fff; }
+  button.danger:hover:not(:disabled) { border-color: var(--err); color: var(--err); }
+  button.small { padding: 4px 8px; font-size: 11px; }
+
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; max-height: 68px; overflow-y: auto; }
+  .chip {
+    background: var(--bg); border: 1px solid var(--border);
+    padding: 3px 8px; border-radius: 5px; font-size: 11px;
+    cursor: pointer; color: var(--muted); transition: .12s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--text); }
+
+  /* LARGE HERO 3D VIEWPORT + TIMELINE SCRUBBER */
+  .viewer-wrap {
+    position: relative; background: #0b0e14; border: 1px solid var(--border);
+    border-radius: 9px; overflow: hidden; margin-top: 12px;
+  }
+  .viewer-canvas {
+    width: 100%; height: 430px; display: block; cursor: grab;
+  }
+  .viewer-canvas:active { cursor: grabbing; }
+  .viewer-hud {
+    position: absolute; top: 9px; left: 9px; right: 9px; pointer-events: none;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+  }
+  .viewer-badge {
+    background: rgba(13,17,24,.82); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 6px; padding: 3px 9px; font-size: 11px; color: #dbe5f5;
+    backdrop-filter: blur(4px);
+  }
+  .timeline-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+    padding: 7px 10px; background: #121720; border-top: 1px solid var(--border);
+    font-size: 11.5px;
+  }
+  .timeline-bar input[type="range"] {
+    flex: 1; accent-color: var(--gold); cursor: pointer; height: 6px;
+  }
+  .time-readout {
+    font-family: Consolas, monospace; font-size: 11.5px; color: var(--gold);
+    min-width: 96px; text-align: center;
+  }
+  .viewer-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 10px; background: #151b26; border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--muted); flex-wrap: wrap;
+  }
+  .viewer-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+
+  .trim-row {
+    display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: end;
+    margin-top: 7px; padding: 7px 8px; background: #10151e;
+    border: 1px solid var(--border); border-radius: 7px;
+  }
+  .trim-row label { margin-top: 0; font-size: 10.5px; }
+  .trim-row input[type="number"] { padding: 5px 7px; font-size: 12px; }
+
+  .mesh-list {
+    max-height: 295px; overflow-y: auto; margin-top: 6px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 6px;
+  }
+  .mesh-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 6px; font-size: 12px; border-radius: 5px;
+    transition: background .12s, border-color .12s; border: 1px solid transparent;
+  }
+  .mesh-item:hover { background: rgba(245,197,24,.10); border-color: rgba(245,197,24,.35); }
+  .mesh-item.picked { background: rgba(245,197,24,.22); border-color: var(--accent); }
+  .mesh-item label { margin: 0; color: var(--text); display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12px; }
+  .tag {
+    font-size: 10px; padding: 1px 6px; border-radius: 4px;
+    background: var(--panel2); color: var(--muted);
+  }
+  .tag.warn { background: #3b262c; color: #ff8e9e; }
+  .tag.trim { background: #1a2d44; color: #7ec4ff; }
+  .tag.ok { background: #14362a; color: var(--ok); }
+
+  .seq-box {
+    margin-top: 7px; padding: 7px 8px; background: #10151e; border: 1px solid var(--border);
+    border-radius: 7px; font-size: 11.5px;
+  }
+  .seq-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 4px 6px; background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 5px; margin-bottom: 4px;
+  }
+  .seq-row:last-child { margin-bottom: 0; }
+  .seq-btns { display: flex; gap: 4px; }
+
+  /* COMPACT HORIZONTAL CHARM LIBRARY LIST */
+  .charm-list {
+    display: flex; flex-direction: column; gap: 8px;
+    max-height: 410px; overflow-y: auto; padding-right: 3px;
+  }
+  .charm-row {
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    gap: 10px; align-items: center;
+    background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 9px;
+    transition: border-color .15s;
+  }
+  .charm-row:hover { border-color: rgba(245,209,66,.35); }
+  .charm-row.off { opacity: .52; }
+  .charm-thumb-sm {
+    width: 64px; height: 52px; border-radius: 6px; overflow: hidden;
+    background: #0f131a; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .charm-thumb-sm img { width: 100%; height: 100%; object-fit: cover; }
+  .charm-info { min-width: 0; }
+  .charm-name {
+    font-weight: 700; font-size: 13px; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .charm-meta {
+    font-size: 11px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .charm-ctrl { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .charm-ctrl-btns { display: flex; gap: 4px; }
+
+  .console {
+    background: #090b0f; border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 10px; height: 225px; overflow-y: auto;
+    font-family: Consolas, monospace; font-size: 11.5px; color: #b7c4d8; white-space: pre-wrap;
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.76); display: none;
+    align-items: center; justify-content: center; z-index: 99; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto;
+    padding: 18px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.65);
+  }
+  .health-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 10px 0 14px; }
+  .health-item {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 7px;
+    padding: 8px 10px; font-size: 12px;
+  }
+  .health-item.ok { border-color: rgba(61,220,132,.45); }
+  .health-item.bad { border-color: rgba(255,95,109,.55); }
+
+  /* SETUP WIZARD TABS, DRIVE CARDS, PROGRESS BAR */
+  .tabs { display: flex; gap: 8px; margin: 12px 0 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .tab-btn {
+    flex: 1; padding: 9px 12px; font-size: 13px; text-align: center;
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 8px;
+  }
+  .tab-btn.active {
+    background: rgba(245, 209, 66, 0.14); border-color: var(--gold); color: var(--gold);
+  }
+  .drive-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 8px; margin: 8px 0 10px;
+  }
+  .drive-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; cursor: pointer; transition: .15s; text-align: left;
+  }
+  .drive-card:hover { border-color: var(--accent); }
+  .drive-card.selected { border-color: var(--gold); background: rgba(245, 209, 66, 0.09); }
+  .drive-card.low { opacity: .55; }
+  .drive-title { font-size: 13px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+  .drive-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .consent-box {
+    margin-top: 12px; padding: 11px 12px; border-radius: 8px;
+    background: rgba(74, 163, 255, 0.08); border: 1px solid rgba(74, 163, 255, 0.4);
+    font-size: 12.5px; color: var(--text);
+  }
+  .consent-box label {
+    margin: 0; color: var(--text); font-size: 12.5px; cursor: pointer;
+    display: flex; align-items: flex-start; gap: 9px;
+  }
+  .prog-wrap {
+    margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+    background: #0d121a; border: 1px solid var(--border); display: none;
+  }
+  .prog-track {
+    width: 100%; height: 10px; background: #1d2636; border-radius: 999px;
+    overflow: hidden; margin-top: 6px;
+  }
+  .prog-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--ok));
+    transition: width .25s ease;
+  }
+  .guide-step {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 9px; font-size: 12.5px;
+  }
+  .guide-step b { color: var(--gold); }
+  .guide-step a { color: var(--accent); text-decoration: none; }
+  .guide-step a:hover { text-decoration: underline; }
+  .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 10px; }
+  .mode-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 11px; cursor: pointer; transition: .15s;
+  }
+  .mode-card.selected { border-color: var(--gold); background: rgba(245, 209, 66, 0.09); }
+  .mode-card.disabled { opacity: .42; pointer-events: none; }
+</style>
+<script type="module" src="/viewer3d.js"></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>HD2 WEAPON CHARM STUDIO <span style="font-size:11px;color:var(--muted);font-weight:500;">v3.6 · EN/VI · Auto-Setup · AlphaClip Mouth</span></h1>
+    <div class="sub" data-i18n="header_sub">Import 3D models (.glb / .fbx / .obj) → Trim &amp; chain animations with auto facial/mouth sync → Attach to all HD2 guns (F9 menu)</div>
+  </div>
+  <div class="hdr-right">
+    <div id="envPill" class="pill" style="cursor:pointer;" onclick="openSetupWizard('auto')" data-i18n-title="env_pill_tip">Checking...</div>
+    <button class="small accent" onclick="openSetupWizard('guide')" data-i18n="btn_setup_guide">📖 Setup &amp; Auto-Install</button>
+    <button class="small" id="btnLangQuick" onclick="toggleQuickLang()" title="Switch Language (English / Tiếng Việt)">🌐 EN</button>
+    <button class="small" onclick="openSettings()" data-i18n="btn_settings">⚙️ Settings</button>
+    <div id="statusPill" class="pill ok" data-i18n="status_ready">Ready</div>
+  </div>
+</header>
+
+<div id="setupWarn" style="display:none;background:#2b1519;border-bottom:1px solid var(--err);padding:10px 24px;font-size:13px;color:#ffd5d9;">
+  ⚠️ <span id="setupWarnText"></span>
+  <button class="small primary" style="margin-left:10px;" onclick="openSetupWizard('auto')" data-i18n="btn_auto_install_now">⚡ Auto-Install (Choose Drive)</button>
+  <button class="small" style="margin-left:6px;" onclick="openSetupWizard('guide')" data-i18n="btn_manual_guide">📖 Manual Guide</button>
+  <button class="small" style="margin-left:6px;" onclick="openSettings()" data-i18n="btn_open_settings">⚙️ Settings</button>
+</div>
+
+<main>
+  <!-- HERO LEFT: IMPORT, 3D PREVIEW, TIMELINE TRIM & COMPILE -->
+  <div>
+    <div class="card hero">
+      <h2>
+        <span data-i18n="sec_import">1. Import New 3D Model</span>
+        <span style="font-size:11px;color:var(--muted);font-weight:500;text-transform:none;" data-i18n="sec_import_hint">Drag to orbit 360° · Scroll to zoom · Click mesh to inspect</span>
+      </h2>
+
+      <div class="row">
+        <input type="text" id="modelPath" data-i18n-ph="ph_model_path" placeholder="Choose any .glb / .gltf / .fbx / .obj file on your PC..." style="flex:1;">
+        <button id="btnBrowse" onclick="browseModel()" data-i18n="btn_browse">Browse...</button>
+        <button id="btnInspect" class="primary" onclick="inspectModel()" data-i18n="btn_inspect">Inspect &amp; Preview 3D</button>
+      </div>
+      <div class="quick-chips" id="quickModels"></div>
+
+      <div id="inspectSection" style="display:none;">
+        <!-- LARGE HERO 3D VIEWPORT -->
+        <div class="viewer-wrap" id="viewer3dWrap">
+          <div class="viewer-hud">
+            <span class="viewer-badge" id="viewer3dHud">3D Viewport · Drag to orbit 360° · Scroll to zoom</span>
+            <span class="viewer-badge" id="viewer3dPick" style="display:none;color:var(--accent);"></span>
+          </div>
+          <div class="viewer-canvas" id="viewer3dCanvas"></div>
+          <img id="inspectPreview" src="" alt="Preview" style="display:none;width:100%;max-height:420px;object-fit:contain;background:#0b0e14;">
+
+          <!-- LIVE TIMELINE SCRUBBER FOR CLIP TRIMMING -->
+          <div class="timeline-bar" id="timelineBar">
+            <button class="small" id="btn3dPlay" onclick="toggle3dPlay()" data-i18n-title="tip_play">⏸</button>
+            <input type="range" id="animScrub" min="0" max="1" step="0.01" value="0" oninput="onScrubInput(this.value)">
+            <span class="time-readout" id="timeReadout">0.00 / 0.00s</span>
+            <button class="small" onclick="markTrimStart()" data-i18n="btn_mark_start" data-i18n-title="tip_mark_start">[ Set Start</button>
+            <button class="small" onclick="markTrimEnd()" data-i18n="btn_mark_end" data-i18n-title="tip_mark_end">Set End ]</button>
+          </div>
+
+          <div class="viewer-bar">
+            <span id="inspectStats"></span>
+            <div class="viewer-btns">
+              <button class="small" onclick="reset3dCam()" data-i18n="btn_reset_cam" data-i18n-title="tip_reset_cam">🔄 Reset View</button>
+              <button class="small" onclick="toggle3dGrid()" data-i18n="btn_grid" data-i18n-title="tip_grid">⊞ Grid</button>
+              <button class="small" onclick="toggle3dLight()" data-i18n="btn_bg" data-i18n-title="tip_bg">💡 Background</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-COLUMN WORKSPACE BELOW 3D VIEWPORT -->
+        <div class="import-subgrid">
+          <!-- SUB-COL LEFT: ANIMATION, TRIM, SEQUENCE & PARAMS -->
+          <div>
+            <label style="margin-top:2px;" data-i18n="lbl_charm_name">Display Name in F9 Menu</label>
+            <input type="text" id="charmName" data-i18n-ph="ph_charm_name" placeholder="e.g. Hikari">
+
+            <label data-i18n="lbl_anim">Animation (pick 1 clip, trim seconds, or chain a sequence)</label>
+            <div class="row">
+              <select id="animSelect" style="flex:1;" onchange="onAnimChange()"></select>
+              <select id="animRepeat" style="width:62px;" data-i18n-title="tip_repeat">
+                <option value="1">×1</option>
+                <option value="2">×2</option>
+                <option value="3">×3</option>
+                <option value="4">×4</option>
+              </select>
+              <button class="small" onclick="addAnimToSeq()" data-i18n="btn_add_seq" data-i18n-title="tip_add_seq">+ Chain</button>
+            </div>
+
+            <!-- CLIP TRIM INPUTS -->
+            <div class="trim-row" id="trimRow">
+              <div>
+                <label data-i18n="lbl_trim_start">Trim Start (sec)</label>
+                <input type="number" id="trimStart" value="0" min="0" step="0.1" oninput="onTrimInput()">
+              </div>
+              <div>
+                <label data-i18n="lbl_trim_end">Trim End (sec)</label>
+                <input type="number" id="trimEnd" value="0" min="0" step="0.1" oninput="onTrimInput()">
+              </div>
+              <button class="small" onclick="resetTrimRange()" data-i18n="btn_full_clip" data-i18n-title="tip_full_clip">Full</button>
+            </div>
+
+            <div id="animSeqWrap" class="seq-box" style="display:none;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <span style="color:var(--accent);font-weight:600;font-size:11px;"><span data-i18n="lbl_seq_title">ANIMATION SEQUENCE</span> (<span id="seqCount">0</span>)</span>
+                <div class="seq-btns">
+                  <button class="small" onclick="previewAnimSeq()" data-i18n="btn_preview_seq">▶ Preview Sequence</button>
+                  <button class="small danger" onclick="clearAnimSeq()" data-i18n="btn_clear">Clear</button>
+                </div>
+              </div>
+              <div id="animSeqList"></div>
+            </div>
+
+            <label style="display:flex;align-items:center;gap:7px;margin-top:9px;cursor:pointer;color:var(--text);">
+              <input type="checkbox" id="animateMouth" checked onchange="onMouthSyncToggle()">
+              <span data-i18n="lbl_mouth_sync">Auto facial &amp; mouth expression sync (BlueArchive Wiki style)</span>
+            </label>
+
+            <div class="grid3">
+              <div>
+                <label data-i18n="lbl_height">Height (cm)</label>
+                <input type="number" id="heightCm" value="4.8" step="0.2" min="1.5" max="15">
+              </div>
+              <div>
+                <label data-i18n="lbl_yaw">Facing Yaw (°)</label>
+                <input type="number" id="yawDeg" value="16" step="5" min="-180" max="180" oninput="onYawChange()">
+              </div>
+              <div>
+                <label data-i18n="lbl_brightness">Brightness</label>
+                <input type="number" id="brightness" value="1.0" step="0.05" min="0.5" max="1.6">
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-COL RIGHT: MESH LIST -->
+          <div>
+            <label style="margin-top:2px;display:flex;justify-content:space-between;align-items:center;">
+              <span data-i18n="lbl_keep_meshes">Meshes to Keep</span>
+              <span>
+                <a href="#" style="color:var(--accent);font-size:11px;text-decoration:none;" onclick="setAllMeshes(true);return false;" data-i18n="lnk_all">All</a> |
+                <a href="#" style="color:var(--accent);font-size:11px;text-decoration:none;" onclick="setAllMeshes(false);return false;" data-i18n="lnk_none">None</a> |
+                <a href="#" style="color:var(--accent);font-size:11px;text-decoration:none;" onclick="resetSmartMeshes();return false;" data-i18n="lnk_smart">Default</a>
+              </span>
+            </label>
+            <div class="mesh-list" id="meshList"></div>
+          </div>
+        </div>
+
+        <button id="btnCompile" class="primary" style="width:100%;margin-top:14px;padding:10px;font-size:14px;" onclick="compileCharm()" data-i18n="btn_compile">
+          Compile &amp; Add to Charm Library
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPACT RIGHT SIDEBAR: CHARM LIBRARY + BUILD PACK + CONSOLE -->
+  <div>
+    <div class="card">
+      <h2>
+        <span><span data-i18n="sec_library">2. Charm Library in Pack</span> (<span id="libCount">0</span>)</span>
+        <button class="small" onclick="openOutputFolder()" data-i18n="btn_open_zip_dir">Open ZIP Folder</button>
+      </h2>
+      <div class="grid2" style="margin-bottom:9px;">
+        <div>
+          <label style="margin-top:0;" data-i18n="lbl_pack_name">Mod Pack Name (HD2Arsenal)</label>
+          <input type="text" id="packName">
+        </div>
+        <div>
+          <label style="margin-top:0;" data-i18n="lbl_out_zip">Output ZIP File</label>
+          <input type="text" id="outputZip">
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <button id="btnBuildPack" class="primary" style="flex:1;padding:9px;font-size:13.5px;" onclick="buildPack()" data-i18n="btn_build_pack">
+          BUILD MULTI-CHARM PACK (.ZIP)
+        </button>
+        <button class="small" style="padding:9px 11px;" onclick="savePackConfig()" data-i18n="btn_save">Save</button>
+      </div>
+      <div id="packBanner" style="font-size:11.5px;color:var(--ok);margin-bottom:9px;display:none;"></div>
+
+      <div class="charm-list" id="charmGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="sec_console">3. Build &amp; Setup Console</h2>
+      <div class="console" id="logBox">Loading Studio state...</div>
+    </div>
+  </div>
+</main>
+
+<!-- SETTINGS MODAL (LANGUAGE + PATHS) -->
+<div id="settingsModal" class="modal-bg" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h2 style="margin-bottom:8px;">
+      <span data-i18n="set_title">⚙️ Settings (Language &amp; Portable Paths)</span>
+      <button class="small" onclick="closeSettings()" data-i18n="btn_close">Close</button>
+    </h2>
+    <div style="font-size:12px;color:var(--muted);" data-i18n-html="set_desc">
+      Runs completely portable from any folder. Requires <b>Blender 4.x</b> with <b>HD2SDK-AQ-Edition</b> addon (<code>texconv.exe</code> is already bundled!).
+    </div>
+    <div class="health-grid" id="healthGrid"></div>
+
+    <label data-i18n="set_lang_lbl">Interface Language / Ngôn ngữ giao diện</label>
+    <select id="cfgLang" onchange="onSettingsLangPreview()">
+      <option value="en">English (Default)</option>
+      <option value="vi">Tiếng Việt</option>
+    </select>
+
+    <label data-i18n="set_blender_lbl">Blender Path (blender.exe — leave blank for Auto-Detect)</label>
+    <div class="row">
+      <input type="text" id="cfgBlender" data-i18n-ph="ph_blender" placeholder="Auto-detect (Program Files / Portable / Steam / PATH)">
+      <button onclick="browseExe('blender','cfgBlender')" data-i18n="btn_browse">Browse...</button>
+    </div>
+
+    <label data-i18n="set_models_lbl">Quick 3D Models Folder (default: models)</label>
+    <div class="row">
+      <input type="text" id="cfgModelsDir" placeholder="models">
+      <button onclick="browseFolder('cfgModelsDir', t('dlg_models_dir'))" data-i18n="btn_browse">Browse...</button>
+    </div>
+
+    <label data-i18n="set_mods_lbl">HD2 Mods Folder (optional — for conflict scanning on build)</label>
+    <div class="row">
+      <input type="text" id="cfgModsDir" data-i18n-ph="ph_mods_dir" placeholder="Leave blank to skip conflict scan">
+      <button onclick="browseFolder('cfgModsDir', t('dlg_mods_dir'))" data-i18n="btn_browse">Browse...</button>
+    </div>
+
+    <label data-i18n="set_outzip_lbl">Output ZIP File (default: output/WeaponCharmStudio_Pack.zip)</label>
+    <input type="text" id="cfgOutZip" placeholder="output/WeaponCharmStudio_Pack.zip">
+
+    <div class="row" style="margin-top:16px;justify-content:space-between;flex-wrap:wrap;">
+      <div class="row">
+        <button onclick="autoDetectEnv()" data-i18n="btn_autodetect">🔄 Auto-Detect</button>
+        <button class="accent" onclick="closeSettings();openSetupWizard('auto')" data-i18n="btn_open_wizard">⚡ Auto-Install / Guide</button>
+      </div>
+      <div class="row">
+        <button onclick="closeSettings()" data-i18n="btn_cancel">Cancel</button>
+        <button class="primary" onclick="saveSettingsModal()" data-i18n="btn_save_settings">💾 Save Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP WIZARD MODAL (AUTO-INSTALLER WITH DRIVE PICKER + MANUAL GUIDE) -->
+<div id="setupModal" class="modal-bg" onclick="if(event.target===this && !isInstalling())closeSetupWizard()">
+  <div class="modal">
+    <h2 style="margin-bottom:6px;">
+      <span data-i18n="wiz_title">🛠️ First-Time Setup: Blender 4.5 LTS &amp; HD2SDK</span>
+      <button class="small" id="btnCloseWiz" onclick="closeSetupWizard()" data-i18n="btn_close">Close</button>
+    </h2>
+    <div style="font-size:12px;color:var(--muted);" data-i18n="wiz_sub">
+      Don't have Blender 4.x or HD2SDK-AQ-Edition yet? Follow the step-by-step guide or let the tool download and set everything up automatically on your chosen drive.
+    </div>
+    <div class="health-grid" id="wizHealthGrid"></div>
+
+    <div class="tabs">
+      <button id="tabAuto" class="tab-btn active" onclick="switchSetupTab('auto')" data-i18n="tab_auto">⚡ Option 2: Auto-Install (Choose Drive)</button>
+      <button id="tabGuide" class="tab-btn" onclick="switchSetupTab('guide')" data-i18n="tab_guide">📖 Option 1: Step-by-Step Guide</button>
+    </div>
+
+    <!-- TAB: AUTO-INSTALL -->
+    <div id="paneAuto">
+      <label style="margin-top:0;" data-i18n="wiz_mode_lbl">Installation Mode</label>
+      <div class="mode-row">
+        <div id="modeCardFull" class="mode-card selected" onclick="selectInstallMode('full')">
+          <div style="font-weight:700;font-size:12.5px;color:var(--gold);" data-i18n="wiz_mode_full_t">Blender 4.5 LTS Portable + HD2SDK</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;" data-i18n="wiz_mode_full_d">Clean portable install (~385 MB download, ~1.3 GB extracted). Never touches your C: AppData.</div>
+        </div>
+        <div id="modeCardSdk" class="mode-card" onclick="selectInstallMode('sdk_only')">
+          <div style="font-weight:700;font-size:12.5px;color:var(--accent);" data-i18n="wiz_mode_sdk_t">HD2SDK-AQ-Edition Only</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;" data-i18n="wiz_mode_sdk_d">Install only HD2SDK (~25 MB) into your already detected Blender 4.x.</div>
+        </div>
+      </div>
+
+      <div id="drivePickerBlock">
+        <label data-i18n="wiz_drive_lbl">Choose Drive to Store Blender Portable + HD2SDK</label>
+        <div class="drive-grid" id="driveGrid"></div>
+
+        <label data-i18n="wiz_folder_lbl">Target Installation Folder (editable or click Browse)</label>
+        <div class="row">
+          <input type="text" id="installDirInput" placeholder="D:\HD2_Blender_Portable">
+          <button onclick="browseInstallFolder()" data-i18n="btn_browse">Browse...</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="installPreviewPath"></div>
+      </div>
+
+      <div id="sdkOnlyInfo" style="display:none;margin-top:8px;padding:9px 11px;background:var(--panel2);border:1px solid var(--border);border-radius:7px;font-size:12px;">
+        <span data-i18n="wiz_sdk_target">Target existing Blender:</span> <b id="sdkTargetBlender" style="color:var(--gold);word-break:break-all;"></b>
+      </div>
+
+      <div class="consent-box">
+        <label>
+          <input type="checkbox" id="installConsent" onchange="updateInstallBtnState()" style="margin-top:3px;">
+          <span data-i18n-html="wiz_consent_txt">
+            <b>Consent required:</b> I agree to let Weapon Charm Studio automatically download official <b>Blender 4.5 LTS</b> (<code>download.blender.org</code>) and <b>HD2SDK-AQ-Edition</b> (<code>github.com/Estecsky/HD2SDK-AQ-Edition</code>), extract them to the chosen location, and enable the addon.
+          </span>
+        </label>
+      </div>
+
+      <div class="prog-wrap" id="installProgWrap">
+        <div style="display:flex;justify-content:space-between;font-size:12px;">
+          <span id="installProgText" style="color:var(--gold);">Preparing...</span>
+          <span id="installProgPct" style="font-family:Consolas,monospace;color:var(--ok);">0%</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="installProgFill"></div></div>
+      </div>
+      <div id="installDoneBanner" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(56,211,159,.12);border:1px solid var(--ok);color:var(--ok);font-size:12.5px;"></div>
+      <div id="installErrBanner" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(255,92,114,.12);border:1px solid var(--err);color:#ffb3be;font-size:12px;white-space:pre-wrap;"></div>
+
+      <div class="row" style="margin-top:14px;justify-content:flex-end;">
+        <button id="btnCancelInstall" class="danger" style="display:none;" onclick="cancelAutoInstall()" data-i18n="btn_stop_install">Stop Download</button>
+        <button id="btnStartInstall" class="primary" disabled onclick="startAutoInstall()" data-i18n="btn_start_install">⚡ Agree &amp; Start Auto-Install</button>
+      </div>
+    </div>
+
+    <!-- TAB: MANUAL GUIDE -->
+    <div id="paneGuide" style="display:none;">
+      <div class="guide-step">
+        <b data-i18n="g1_t">Step 1 — Install Blender 4.5 LTS (Windows x64)</b><br>
+        <span data-i18n-html="g1_d">Download Blender 4.5 LTS from <a href="https://www.blender.org/download/lts/4-5/" target="_blank" rel="noopener">blender.org/download/lts/4-5/</a> (Installer or Portable .zip) and install/extract it to any drive (e.g. <code>D:\Blender</code>).</span>
+      </div>
+      <div class="guide-step">
+        <b data-i18n="g2_t">Step 2 — Install HD2SDK-AQ-Edition Addon in Blender</b><br>
+        <span data-i18n-html="g2_d">Download the latest release ZIP from <a href="https://github.com/Estecsky/HD2SDK-AQ-Edition/releases/latest" target="_blank" rel="noopener">GitHub: Estecsky/HD2SDK-AQ-Edition</a>. Open Blender → <b>Edit → Preferences → Add-ons → Install from Disk...</b> → pick the ZIP → tick the checkbox to enable <b>Helldivers 2 SDK: AQ Edition</b>, then close Blender.</span>
+      </div>
+      <div class="guide-step">
+        <b data-i18n="g3_t">Step 3 — Link Blender in Weapon Charm Studio</b><br>
+        <span data-i18n-html="g3_d">Open <b>⚙️ Settings</b> and click <b>🔄 Auto-Detect</b> (or browse directly to <code>blender.exe</code>). <code>texconv.exe</code> and the vanilla HD2 template are already bundled—no game extraction needed!</span>
+      </div>
+      <div class="guide-step">
+        <b data-i18n="g4_t">Step 4 — In-Game Requirement (Helldivers 2)</b><br>
+        <span data-i18n-html="g4_d">Install <b>Chef Shared Loader (&gt;= 1.4.0)</b> from Nexus Mods + your built <code>output/WeaponCharmStudio_Pack.zip</code> in HD2Arsenal / Mod Manager. Press <b>F9</b> in-game to pick charms and move them live on any gun!</span>
+      </div>
+      <div class="row" style="margin-top:12px;justify-content:space-between;">
+        <button class="accent" onclick="switchSetupTab('auto')" data-i18n="btn_try_auto">⚡ Want Auto-Install Instead?</button>
+        <button onclick="autoDetectEnv();refreshSetupInfo()" data-i18n="btn_recheck">🔄 Re-Check Installation</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const I18N = {
+  en: {
+    header_sub: 'Import 3D models (.glb / .fbx / .obj) → Trim & chain animations with auto facial/mouth sync → Attach to all HD2 guns (F9 menu)',
+    env_pill_tip: 'Click to open Setup & Auto-Install',
+    btn_setup_guide: '📖 Setup & Auto-Install',
+    btn_settings: '⚙️ Settings',
+    status_ready: 'Ready',
+    status_running: 'Running: ',
+    status_err: 'Error (see Console)',
+    env_checking: 'Checking...',
+    env_ok: 'Blender + HD2SDK: OK',
+    env_no_blender: 'Missing Blender',
+    env_no_sdk: 'Missing HD2SDK',
+    warn_no_blender: 'Blender 4.x was not detected on this PC. Click Auto-Install to download & set up Blender 4.5 LTS + HD2SDK on any drive, or open the Manual Guide.',
+    warn_no_sdk: 'Blender was found, but the HD2SDK-AQ-Edition addon is missing. Click Auto-Install to add it automatically, or follow the Manual Guide.',
+    btn_auto_install_now: '⚡ Auto-Install (Choose Drive)',
+    btn_manual_guide: '📖 Manual Guide',
+    btn_open_settings: '⚙️ Settings',
+    sec_import: '1. Import New 3D Model',
+    sec_import_hint: 'Drag to orbit 360° · Scroll to zoom · Click mesh to inspect',
+    ph_model_path: 'Choose any .glb / .gltf / .fbx / .obj file on your PC...',
+    btn_browse: 'Browse...',
+    btn_inspect: 'Inspect & Preview 3D',
+    tip_play: 'Play / Pause animation',
+    btn_mark_start: '[ Set Start',
+    tip_mark_start: 'Use current timeline position as Trim Start',
+    btn_mark_end: 'Set End ]',
+    tip_mark_end: 'Use current timeline position as Trim End',
+    btn_reset_cam: '🔄 Reset View',
+    tip_reset_cam: 'Re-center camera on visible meshes',
+    btn_grid: '⊞ Grid',
+    tip_grid: 'Toggle floor grid & front direction arrow',
+    btn_bg: '💡 Background',
+    tip_bg: 'Toggle dark / light viewport background',
+    lbl_charm_name: 'Display Name in F9 Menu',
+    ph_charm_name: 'e.g. Hikari',
+    lbl_anim: 'Animation (pick 1 clip, trim seconds, or chain a sequence)',
+    tip_repeat: 'Repeat count when chaining into sequence',
+    btn_add_seq: '+ Chain',
+    tip_add_seq: 'Append this animation (or trimmed segment) to the sequence',
+    lbl_trim_start: 'Trim Start (sec)',
+    lbl_trim_end: 'Trim End (sec)',
+    btn_full_clip: 'Full',
+    tip_full_clip: 'Reset trim to full clip duration',
+    lbl_seq_title: 'ANIMATION SEQUENCE',
+    btn_preview_seq: '▶ Preview Sequence',
+    btn_clear: 'Clear',
+    lbl_mouth_sync: 'Auto facial & mouth expression sync (BlueArchive Wiki style)',
+    lbl_height: 'Height (cm)',
+    lbl_yaw: 'Facing Yaw (°)',
+    lbl_brightness: 'Brightness',
+    lbl_keep_meshes: 'Meshes to Keep',
+    lnk_all: 'All',
+    lnk_none: 'None',
+    lnk_smart: 'Default',
+    btn_compile: 'Compile & Add to Charm Library',
+    sec_library: '2. Charm Library in Pack',
+    btn_open_zip_dir: 'Open ZIP Folder',
+    lbl_pack_name: 'Mod Pack Name (HD2Arsenal)',
+    lbl_out_zip: 'Output ZIP File',
+    btn_build_pack: 'BUILD MULTI-CHARM PACK (.ZIP)',
+    btn_save: 'Save',
+    sec_console: '3. Build & Setup Console',
+    console_idle: 'Ready for commands.',
+    pack_ready: 'Pack ready: ',
+    lib_empty: 'No charms compiled yet. Choose a 3D model on the left to Inspect & Compile!',
+    bones_word: 'bones',
+    meshes_word: 'meshes',
+    static_opt: '[Static Pose — No Animation]',
+    root_only_tag: ' [root only]',
+    shown_word: 'VISIBLE',
+    hidden_word: 'HIDDEN',
+    dbl_toggle_hint: 'Double-click to toggle',
+    on_lbl: 'ON',
+    off_lbl: 'OFF',
+    btn_rename: 'Rename',
+    btn_delete: 'Delete',
+    set_title: '⚙️ Settings (Language & Portable Paths)',
+    btn_close: 'Close',
+    set_desc: 'Runs completely portable from any folder. Requires <b>Blender 4.x</b> with <b>HD2SDK-AQ-Edition</b> addon (<code>texconv.exe</code> is already bundled!).',
+    set_lang_lbl: 'Interface Language / Ngôn ngữ giao diện',
+    set_blender_lbl: 'Blender Path (blender.exe — leave blank for Auto-Detect)',
+    ph_blender: 'Auto-detect (Program Files / Portable / Steam / PATH)',
+    set_models_lbl: 'Quick 3D Models Folder (default: models)',
+    set_mods_lbl: 'HD2 Mods Folder (optional — for conflict scanning on build)',
+    ph_mods_dir: 'Leave blank to skip conflict scan',
+    set_outzip_lbl: 'Output ZIP File (default: output/WeaponCharmStudio_Pack.zip)',
+    btn_autodetect: '🔄 Auto-Detect',
+    btn_open_wizard: '⚡ Auto-Install / Guide',
+    btn_cancel: 'Cancel',
+    btn_save_settings: '💾 Save Settings',
+    h_ready: '✅ Ready',
+    h_missing: '❌ Not Found',
+    h_installed: '✅ Installed',
+    h_missing_sdk: '⚠️ Addon Missing',
+    h_bundled: '✅ Bundled',
+    h_pick_blender: 'Click Auto-Detect, Auto-Install, or browse blender.exe',
+    h_pick_sdk: 'Install HD2SDK-AQ-Edition addon into Blender',
+    wiz_title: '🛠️ First-Time Setup: Blender 4.5 LTS & HD2SDK',
+    wiz_sub: 'Do not have Blender 4.x or HD2SDK-AQ-Edition yet? Follow the manual guide or let the tool download and install everything automatically onto any drive you choose.',
+    tab_auto: '⚡ Option 2: Auto-Install (Choose Drive)',
+    tab_guide: '📖 Option 1: Step-by-Step Guide',
+    wiz_mode_lbl: 'Installation Mode',
+    wiz_mode_full_t: 'Blender 4.5 LTS Portable + HD2SDK',
+    wiz_mode_full_d: 'Self-contained portable install (~385 MB download, ~1.3 GB extracted). Never clutters your C: AppData.',
+    wiz_mode_sdk_t: 'HD2SDK-AQ-Edition Only',
+    wiz_mode_sdk_d: 'Install only HD2SDK (~25 MB) into your already detected Blender 4.x.',
+    wiz_drive_lbl: 'Choose Drive to Store Blender Portable + HD2SDK',
+    wiz_folder_lbl: 'Target Installation Folder (editable or click Browse)',
+    wiz_studio_folder: 'Studio Folder',
+    wiz_recommended: 'Recommended',
+    wiz_low_space: 'Low space',
+    wiz_free_of: 'GB free /',
+    wiz_preview_prefix: 'Will install to: ',
+    wiz_sdk_target: 'Target existing Blender:',
+    wiz_consent_txt: '<b>Consent required:</b> I agree to let Weapon Charm Studio automatically download official <b>Blender 4.5 LTS</b> (<code>download.blender.org</code>) and <b>HD2SDK-AQ-Edition</b> (<code>github.com/Estecsky/HD2SDK-AQ-Edition</code>), extract them to the chosen folder, and enable the addon.',
+    btn_stop_install: 'Stop Download',
+    btn_start_install: '⚡ Agree & Start Auto-Install',
+    btn_installing: 'Installing...',
+    g1_t: 'Step 1 — Install Blender 4.5 LTS (Windows x64)',
+    g1_d: 'Download Blender 4.5 LTS from <a href="https://www.blender.org/download/lts/4-5/" target="_blank" rel="noopener">blender.org/download/lts/4-5/</a> (Installer or Portable .zip) and install/extract it to any drive (e.g. <code>D:\\Blender</code>).',
+    g2_t: 'Step 2 — Install HD2SDK-AQ-Edition Addon in Blender',
+    g2_d: 'Download the latest release ZIP from <a href="https://github.com/Estecsky/HD2SDK-AQ-Edition/releases/latest" target="_blank" rel="noopener">GitHub: Estecsky/HD2SDK-AQ-Edition</a>. Open Blender → <b>Edit → Preferences → Add-ons → Install from Disk...</b> → pick the ZIP → tick the checkbox to enable <b>Helldivers 2 SDK: AQ Edition</b>, then close Blender.',
+    g3_t: 'Step 3 — Link Blender in Weapon Charm Studio',
+    g3_d: 'Open <b>⚙️ Settings</b> and click <b>🔄 Auto-Detect</b> (or browse directly to <code>blender.exe</code>). <code>texconv.exe</code> and the vanilla HD2 template are already bundled — no game data extraction needed!',
+    g4_t: 'Step 4 — In-Game Requirement (Helldivers 2)',
+    g4_d: 'Install <b>Chef Shared Loader (&gt;= 1.4.0)</b> from Nexus Mods + your built <code>output/WeaponCharmStudio_Pack.zip</code> in HD2Arsenal / Mod Manager. Press <b>F9</b> in-game to pick charms and position them live on any gun!',
+    btn_try_auto: '⚡ Want Auto-Install Instead?',
+    btn_recheck: '🔄 Re-Check Installation',
+    alt_pick_model: 'Please choose or enter a 3D model file path first!',
+    alt_pick_anim: 'Please select an Animation (not Static Pose) to add to the sequence!',
+    alt_pick_mesh: 'Please keep at least 1 mesh!',
+    alt_saved_pack: 'Pack settings saved!',
+    prm_rename: 'New display name in F9 menu:',
+    cfm_delete: 'Delete charm "{name}" from library?',
+    dlg_models_dir: 'Select folder containing 3D models',
+    dlg_mods_dir: 'Select HD2Arsenal / ModManager mods folder',
+    dlg_install_dir: 'Choose folder to install Blender 4.5 Portable + HD2SDK',
+    wiz_done_msg: '✅ Installation complete! {bver} + {sver} configured and verified. You can close this window and start importing 3D models!',
+    v3d_loading: 'Loading 3D model...',
+    v3d_ready: '3D Ready · Drag to orbit, scroll to zoom · Click mesh to inspect',
+    v3d_failed: 'Failed to load 3D preview',
+  },
+  vi: {
+    header_sub: 'Import model 3D (.glb / .fbx / .obj) → Cắt đoạn & ghép chuỗi animation, đồng bộ biểu cảm mặt/miệng tự động → Gắn lên mọi súng HD2 (phím F9)',
+    env_pill_tip: 'Nhấn để mở Cài đặt tự động & Hướng dẫn',
+    btn_setup_guide: '📖 Hướng dẫn & Tự cài',
+    btn_settings: '⚙️ Cài đặt',
+    status_ready: 'Sẵn sàng',
+    status_running: 'Đang chạy: ',
+    status_err: 'Có lỗi (xem Console)',
+    env_checking: 'Đang kiểm tra...',
+    env_ok: 'Blender + HD2SDK: OK',
+    env_no_blender: 'Thiếu Blender',
+    env_no_sdk: 'Thiếu HD2SDK',
+    warn_no_blender: 'Chưa phát hiện Blender 4.x trên máy bạn. Nhấn "Tự động cài" để chọn ổ đĩa và tự tải Blender 4.5 LTS + HD2SDK, hoặc xem Hướng dẫn thủ công.',
+    warn_no_sdk: 'Đã tìm thấy Blender nhưng chưa có addon HD2SDK-AQ-Edition. Nhấn "Tự động cài" để cài tự động, hoặc xem Hướng dẫn thủ công.',
+    btn_auto_install_now: '⚡ Tự động cài (Chọn ổ đĩa)',
+    btn_manual_guide: '📖 Hướng dẫn thủ công',
+    btn_open_settings: '⚙️ Cài đặt',
+    sec_import: '1. Import Model 3D Mới',
+    sec_import_hint: 'Kéo chuột xoay 360° · Cuộn zoom · Click mesh để soi',
+    ph_model_path: 'Chọn file .glb / .gltf / .fbx / .obj bất kỳ trên máy...',
+    btn_browse: 'Chọn...',
+    btn_inspect: 'Phân tích & Xem 3D',
+    tip_play: 'Chạy / Dừng animation',
+    btn_mark_start: '[ Đặt đầu',
+    tip_mark_start: 'Lấy giây hiện tại làm mốc bắt đầu',
+    btn_mark_end: 'Đặt cuối ]',
+    tip_mark_end: 'Lấy giây hiện tại làm mốc kết thúc',
+    btn_reset_cam: '🔄 Góc nhìn',
+    tip_reset_cam: 'Căn giữa lại camera theo các mesh đang bật',
+    btn_grid: '⊞ Lưới',
+    tip_grid: 'Bật/tắt lưới sàn & mũi tên mặt trước',
+    btn_bg: '💡 Nền',
+    tip_bg: 'Đổi nền sáng/tối',
+    lbl_charm_name: 'Tên hiển thị trong menu F9',
+    ph_charm_name: 'VD: Hikari',
+    lbl_anim: 'Animation (chọn 1 động tác, cắt đoạn giây, hoặc nối thành chuỗi)',
+    tip_repeat: 'Số lần lặp khi nối vào chuỗi',
+    btn_add_seq: '+ Nối',
+    tip_add_seq: 'Nối đoạn animation này vào chuỗi ghép',
+    lbl_trim_start: 'Cắt từ giây (Start)',
+    lbl_trim_end: 'Đến giây (End)',
+    btn_full_clip: 'Toàn bộ',
+    tip_full_clip: 'Dùng toàn bộ thời lượng animation',
+    lbl_seq_title: 'CHUỖI ANIMATION ĐÃ GHÉP',
+    btn_preview_seq: '▶ Xem chuỗi',
+    btn_clear: 'Xóa',
+    lbl_mouth_sync: 'Đồng bộ biểu cảm mắt/mặt & miệng tự động (như BlueArchive Wiki)',
+    lbl_height: 'Cao (cm)',
+    lbl_yaw: 'Xoay mặt (°)',
+    lbl_brightness: 'Độ sáng',
+    lbl_keep_meshes: 'Chọn Mesh giữ lại',
+    lnk_all: 'Hết',
+    lnk_none: 'Bỏ',
+    lnk_smart: 'Mặc định',
+    btn_compile: 'Biên dịch & Thêm vào Thư Viện Charm',
+    sec_library: '2. Thư viện Charm trong Pack',
+    btn_open_zip_dir: 'Mở thư mục ZIP',
+    lbl_pack_name: 'Tên Mod Pack (HD2Arsenal)',
+    lbl_out_zip: 'File ZIP đầu ra',
+    btn_build_pack: 'BUILD MULTI-CHARM PACK (.ZIP)',
+    btn_save: 'Lưu',
+    sec_console: '3. Console tiến trình biên dịch & cài đặt',
+    console_idle: 'Sẵn sàng nhận lệnh.',
+    pack_ready: 'Pack sẵn sàng: ',
+    lib_empty: 'Chưa có charm nào. Hãy chọn file 3D bên trái để Import & Biên dịch!',
+    bones_word: 'xương',
+    meshes_word: 'mesh',
+    static_opt: '[Đứng yên — Static Pose]',
+    root_only_tag: ' [chỉ root]',
+    shown_word: 'ĐANG HIỆN',
+    hidden_word: 'ĐÃ ẨN',
+    dbl_toggle_hint: 'Double-click để đổi',
+    on_lbl: 'BẬT',
+    off_lbl: 'TẮT',
+    btn_rename: 'Tên',
+    btn_delete: 'Xóa',
+    set_title: '⚙️ Cài đặt (Ngôn ngữ & Đường dẫn Portable)',
+    btn_close: 'Đóng',
+    set_desc: 'Tool chạy hoàn toàn độc lập từ bất kỳ thư mục nào. Chỉ cần <b>Blender 4.x</b> đã cài addon <b>HD2SDK-AQ-Edition</b> (<code>texconv.exe</code> đã tích hợp sẵn!).',
+    set_lang_lbl: 'Ngôn ngữ giao diện / Interface Language',
+    set_blender_lbl: 'Đường dẫn Blender (blender.exe — để trống để tự động tìm)',
+    ph_blender: 'Tự động tìm (Program Files / Portable / Steam / PATH)',
+    set_models_lbl: 'Thư mục chứa Model 3D gợi ý nhanh (mặc định: models)',
+    set_mods_lbl: 'Thư mục Mods HD2 (tuỳ chọn — để quét xung đột khi đóng gói)',
+    ph_mods_dir: 'Để trống nếu không cần quét xung đột',
+    set_outzip_lbl: 'File ZIP đầu ra (mặc định: output/WeaponCharmStudio_Pack.zip)',
+    btn_autodetect: '🔄 Tự động tìm',
+    btn_open_wizard: '⚡ Tự cài / Hướng dẫn',
+    btn_cancel: 'Hủy',
+    btn_save_settings: '💾 Lưu cài đặt',
+    h_ready: '✅ Sẵn sàng',
+    h_missing: '❌ Chưa tìm thấy',
+    h_installed: '✅ Đã cài',
+    h_missing_sdk: '⚠️ Chưa thấy addon',
+    h_bundled: '✅ Tích hợp sẵn',
+    h_pick_blender: 'Bấm Tự động tìm, Tự động cài, hoặc chọn blender.exe',
+    h_pick_sdk: 'Cài addon HD2SDK-AQ-Edition vào Blender',
+    wiz_title: '🛠️ Thiết lập lần đầu: Blender 4.5 LTS & HD2SDK',
+    wiz_sub: 'Bạn chưa cài Blender 4.x hoặc addon HD2SDK-AQ-Edition? Bạn có thể xem Hướng dẫn từng bước hoặc đồng ý cho tool tự động tải & cài đặt sạch vào ổ đĩa bạn chọn.',
+    tab_auto: '⚡ Cách 2: Tự động cài (Chọn ổ đĩa)',
+    tab_guide: '📖 Cách 1: Hướng dẫn từng bước',
+    wiz_mode_lbl: 'Chế độ cài đặt',
+    wiz_mode_full_t: 'Blender 4.5 LTS Portable + HD2SDK',
+    wiz_mode_full_d: 'Tải & cài bản Portable độc lập (~385 MB tải về, ~1.3 GB sau giải nén). Không đụng vào AppData ổ C.',
+    wiz_mode_sdk_t: 'Chỉ cài addon HD2SDK-AQ-Edition',
+    wiz_mode_sdk_d: 'Chỉ tải và cài HD2SDK (~25 MB) vào bản Blender 4.x đã có sẵn trên máy.',
+    wiz_drive_lbl: 'Chọn ổ đĩa để lưu Blender Portable + HD2SDK',
+    wiz_folder_lbl: 'Thư mục cài đặt chi tiết (có thể sửa hoặc bấm Chọn...)',
+    wiz_studio_folder: 'Trong thư mục Tool',
+    wiz_recommended: 'Khuyên dùng',
+    wiz_low_space: 'Ít dung lượng',
+    wiz_free_of: 'GB trống /',
+    wiz_preview_prefix: 'Sẽ cài đặt vào: ',
+    wiz_sdk_target: 'Cài vào Blender hiện có:',
+    wiz_consent_txt: '<b>Cần bạn đồng ý:</b> Tôi đồng ý để Weapon Charm Studio tự động tải <b>Blender 4.5 LTS</b> chính thức (<code>download.blender.org</code>) và <b>HD2SDK-AQ-Edition</b> (<code>github.com/Estecsky/HD2SDK-AQ-Edition</code>), giải nén vào thư mục đã chọn và tự bật addon.',
+    btn_stop_install: 'Dừng tải',
+    btn_start_install: '⚡ Đồng ý & Bắt đầu Tự cài',
+    btn_installing: 'Đang cài đặt...',
+    g1_t: 'Bước 1 — Cài Blender 4.5 LTS (Windows x64)',
+    g1_d: 'Tải Blender 4.5 LTS tại <a href="https://www.blender.org/download/lts/4-5/" target="_blank" rel="noopener">blender.org/download/lts/4-5/</a> (bản Installer hoặc Portable .zip) và cài/giải nén vào bất kỳ ổ đĩa nào (VD: <code>D:\\Blender</code>).',
+    g2_t: 'Bước 2 — Cài addon HD2SDK-AQ-Edition vào Blender',
+    g2_d: 'Tải bản mới nhất (.zip) tại <a href="https://github.com/Estecsky/HD2SDK-AQ-Edition/releases/latest" target="_blank" rel="noopener">GitHub: Estecsky/HD2SDK-AQ-Edition</a>. Mở Blender → <b>Edit → Preferences → Add-ons → Install from Disk...</b> → chọn file ZIP → tích bật <b>Helldivers 2 SDK: AQ Edition</b> rồi đóng Blender.',
+    g3_t: 'Bước 3 — Nhận diện Blender trong Weapon Charm Studio',
+    g3_d: 'Mở <b>⚙️ Cài đặt</b> rồi bấm <b>🔄 Tự động tìm</b> (hoặc chọn thẳng file <code>blender.exe</code>). <code>texconv.exe</code> và dữ liệu mẫu HD2 đã tích hợp sẵn — không cần giải nén game!',
+    g4_t: 'Bước 4 — Yêu cầu trong game Helldivers 2',
+    g4_d: 'Cài <b>Chef Shared Loader (&gt;= 1.4.0)</b> từ Nexus Mods cùng file <code>output/WeaponCharmStudio_Pack.zip</code> vào HD2Arsenal / Mod Manager. Vào game bấm <b>F9</b> để chọn charm và chỉnh vị trí trực tiếp trên mọi khẩu súng!',
+    btn_try_auto: '⚡ Muốn Tool tự cài thay vì làm tay?',
+    btn_recheck: '🔄 Kiểm tra lại',
+    alt_pick_model: 'Hãy chọn hoặc nhập đường dẫn file model 3D trước!',
+    alt_pick_anim: 'Hãy chọn một Animation (không phải Static Pose) để nối vào chuỗi!',
+    alt_pick_mesh: 'Hãy giữ lại ít nhất 1 mesh!',
+    alt_saved_pack: 'Đã lưu cấu hình Pack!',
+    prm_rename: 'Đổi tên hiển thị trong F9:',
+    cfm_delete: 'Xóa charm "{name}" khỏi thư viện?',
+    dlg_models_dir: 'Chọn thư mục chứa model 3D',
+    dlg_mods_dir: 'Chọn thư mục mods HD2Arsenal / ModManager',
+    dlg_install_dir: 'Chọn thư mục cài Blender 4.5 Portable + HD2SDK',
+    wiz_done_msg: '✅ Cài đặt hoàn tất! {bver} + {sver} đã được cấu hình và xác minh thành công. Bạn có thể đóng cửa sổ này và bắt đầu import model 3D!',
+    v3d_loading: 'Đang tải model 3D...',
+    v3d_ready: '3D sẵn sàng · Kéo chuột xoay, cuộn zoom · Click mesh để tìm',
+    v3d_failed: 'Không tải được 3D preview',
+  }
+};
+
+let currentLang = 'en';
+let lastInspect = null;
+let lastBusy = false;
+let cfgLoaded = false;
+let lastState = null;
+let animDurMap = {};
+let animSeq = [];
+let setupInfo = null;
+let installMode = 'full';
+let autoWizardShown = false;
+
+function t(key, vars) {
+  const dict = I18N[currentLang] || I18N.en;
+  let s = (dict[key] !== undefined) ? dict[key] : (I18N.en[key] || key);
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      s = s.replaceAll('{' + k + '}', v);
+    }
+  }
+  return s;
+}
+window.studioT = t;
+
+function applyLanguage(lang) {
+  currentLang = (lang === 'vi') ? 'vi' : 'en';
+  document.documentElement.lang = currentLang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    el.innerHTML = t(el.getAttribute('data-i18n-html'));
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    el.placeholder = t(el.getAttribute('data-i18n-ph'));
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    el.title = t(el.getAttribute('data-i18n-title'));
+  });
+  const ql = document.getElementById('btnLangQuick');
+  if (ql) ql.textContent = currentLang === 'vi' ? '🌐 VI' : '🌐 EN';
+  const sl = document.getElementById('cfgLang');
+  if (sl) sl.value = currentLang;
+
+  if (lastState) {
+    renderEnvHealth(lastState);
+    renderLibrary(lastState.library || []);
+    if (document.getElementById('settingsModal').classList.contains('open')) fillSettingsForm(lastState);
+  }
+  if (setupInfo && document.getElementById('setupModal').classList.contains('open')) {
+    renderSetupDrives();
+    updateInstallPreview();
+  }
+  if (lastInspect) {
+    document.getElementById('inspectStats').textContent =
+      `${lastInspect.meshes.length} ${t('meshes_word')} · ${lastInspect.animations.length} anim · ${lastInspect.bone_count} ${t('bones_word')}`;
+  }
+}
+
+async function toggleQuickLang() {
+  const next = currentLang === 'en' ? 'vi' : 'en';
+  applyLanguage(next);
+  await api('/api/config', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ language: next })
+  });
+}
+
+function onSettingsLangPreview() {
+  const v = document.getElementById('cfgLang').value;
+  applyLanguage(v);
+}
+
+function isInstalling() {
+  return !!(lastState && lastState.job && lastState.job.busy && lastState.job.progress);
+}
+
+function buildHealthHtml(st) {
+  const c = st.config || {};
+  const h = c.health || {};
+  return `
+    <div class="health-item ${h.blender_ok ? 'ok' : 'bad'}">
+      <b>Blender 4.x:</b> ${h.blender_ok ? t('h_ready') : t('h_missing')}<br>
+      <span style="color:var(--muted);word-break:break-all;font-size:11px;">${c.blender_exe || t('h_pick_blender')}</span>
+    </div>
+    <div class="health-item ${h.hd2sdk_ok ? 'ok' : 'bad'}">
+      <b>HD2SDK-AQ-Edition:</b> ${h.hd2sdk_ok ? t('h_installed') : t('h_missing_sdk')}<br>
+      <span style="color:var(--muted);word-break:break-all;font-size:11px;">${h.hd2sdk_path || t('h_pick_sdk')}</span>
+    </div>
+    <div class="health-item ${h.texconv_ok ? 'ok' : 'bad'}">
+      <b>texconv.exe (DDS):</b> ${h.texconv_ok ? t('h_bundled') : t('h_missing')}<br>
+      <span style="color:var(--muted);font-size:11px;">BC7_UNORM / BC1 -dx10</span>
+    </div>`;
+}
+
+function openSettings() {
+  if (lastState) fillSettingsForm(lastState);
+  document.getElementById('settingsModal').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('open');
+}
+function fillSettingsForm(st) {
+  const c = st.config || {};
+  const r = st.raw_config || {};
+  document.getElementById('cfgLang').value = c.language || currentLang || 'en';
+  document.getElementById('cfgBlender').value = r.blender_exe || c.blender_exe || '';
+  document.getElementById('cfgModelsDir').value = r.models_dir || 'models';
+  document.getElementById('cfgModsDir').value = r.hd2_mods_dir || c.hd2_mods_dir || '';
+  document.getElementById('cfgOutZip').value = r.output_zip || 'output/WeaponCharmStudio_Pack.zip';
+  document.getElementById('healthGrid').innerHTML = buildHealthHtml(st);
+}
+
+/* ==================== SETUP & AUTO-INSTALL WIZARD ==================== */
+async function openSetupWizard(tab = 'auto') {
+  document.getElementById('installDoneBanner').style.display = 'none';
+  document.getElementById('installErrBanner').style.display = 'none';
+  document.getElementById('setupModal').classList.add('open');
+  switchSetupTab(tab);
+  await refreshSetupInfo();
+}
+
+function closeSetupWizard() {
+  if (isInstalling()) return;
+  document.getElementById('setupModal').classList.remove('open');
+}
+
+function switchSetupTab(tab) {
+  document.getElementById('tabAuto').classList.toggle('active', tab === 'auto');
+  document.getElementById('tabGuide').classList.toggle('active', tab === 'guide');
+  document.getElementById('paneAuto').style.display = tab === 'auto' ? 'block' : 'none';
+  document.getElementById('paneGuide').style.display = tab === 'guide' ? 'block' : 'none';
+}
+
+async function refreshSetupInfo() {
+  try {
+    setupInfo = await api('/api/setup_info');
+  } catch (e) { return; }
+  if (lastState) {
+    document.getElementById('wizHealthGrid').innerHTML = buildHealthHtml(lastState);
+  }
+  const h = setupInfo.health || {};
+  const sdkCard = document.getElementById('modeCardSdk');
+  if (h.blender_ok) {
+    sdkCard.classList.remove('disabled');
+    document.getElementById('sdkTargetBlender').textContent = setupInfo.blender_exe || '';
+    if (!h.hd2sdk_ok) selectInstallMode('sdk_only');
+    else selectInstallMode('full');
+  } else {
+    sdkCard.classList.add('disabled');
+    selectInstallMode('full');
+  }
+  renderSetupDrives();
+  updateInstallBtnState();
+}
+
+function selectInstallMode(mode) {
+  if (mode === 'sdk_only' && !(setupInfo && setupInfo.health && setupInfo.health.blender_ok)) return;
+  installMode = mode;
+  document.getElementById('modeCardFull').classList.toggle('selected', mode === 'full');
+  document.getElementById('modeCardSdk').classList.toggle('selected', mode === 'sdk_only');
+  document.getElementById('drivePickerBlock').style.display = mode === 'full' ? 'block' : 'none';
+  document.getElementById('sdkOnlyInfo').style.display = mode === 'sdk_only' ? 'block' : 'none';
+  updateInstallBtnState();
+}
+
+function renderSetupDrives() {
+  if (!setupInfo) return;
+  const grid = document.getElementById('driveGrid');
+  const inp = document.getElementById('installDirInput');
+  const drives = setupInfo.drives || [];
+  if (!inp.value.trim()) {
+    const rec = drives.find(d => d.recommended) || drives[0];
+    if (rec) inp.value = rec.default_path;
+  }
+  const curVal = inp.value.trim().toLowerCase();
+  grid.innerHTML = '';
+
+  for (const d of drives) {
+    const card = document.createElement('div');
+    const isSel = curVal === d.default_path.toLowerCase();
+    card.className = 'drive-card' + (isSel ? ' selected' : '') + (d.enough_space ? '' : ' low');
+    const badge = d.recommended
+      ? `<span class="tag ok">${t('wiz_recommended')}</span>`
+      : (!d.enough_space ? `<span class="tag warn">${t('wiz_low_space')}</span>` : '');
+    card.innerHTML = `
+      <div class="drive-title"><span>💾 ${d.drive}</span>${badge}</div>
+      <div class="drive-meta">${d.free_gb} ${t('wiz_free_of')} ${d.total_gb} GB</div>`;
+    card.onclick = () => {
+      inp.value = d.default_path;
+      renderSetupDrives();
+      updateInstallPreview();
+      updateInstallBtnState();
+    };
+    grid.appendChild(card);
+  }
+
+  // Also offer portable inside Studio folder
+  if (setupInfo.studio_tools_path) {
+    const sp = setupInfo.studio_tools_path;
+    const card = document.createElement('div');
+    card.className = 'drive-card' + (curVal === sp.toLowerCase() ? ' selected' : '');
+    card.innerHTML = `
+      <div class="drive-title"><span>📁 ${t('wiz_studio_folder')}</span></div>
+      <div class="drive-meta">tools\\Blender</div>`;
+    card.onclick = () => {
+      inp.value = sp;
+      renderSetupDrives();
+      updateInstallPreview();
+      updateInstallBtnState();
+    };
+    grid.appendChild(card);
+  }
+  updateInstallPreview();
+}
+
+function updateInstallPreview() {
+  const inp = document.getElementById('installDirInput');
+  const el = document.getElementById('installPreviewPath');
+  if (!inp || !el) return;
+  const v = inp.value.trim().replace(/[\\/]+$/, '');
+  el.textContent = v ? `${t('wiz_preview_prefix')}${v}\\blender.exe` : '';
+}
+
+async function browseInstallFolder() {
+  const cur = document.getElementById('installDirInput').value.trim();
+  const res = await api('/api/browse_folder', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ current: cur, title: t('dlg_install_dir') })
+  });
+  if (res.path) {
+    let p = res.path.replace(/[\\/]+$/, '');
+    if (/^[A-Za-z]:$/.test(p)) p += '\\HD2_Blender_Portable';
+    document.getElementById('installDirInput').value = p;
+    renderSetupDrives();
+    updateInstallPreview();
+    updateInstallBtnState();
+  }
+}
+
+function updateInstallBtnState() {
+  const consent = !!document.getElementById('installConsent').checked;
+  const busy = !!(lastState && lastState.job && lastState.job.busy);
+  const hasDir = installMode === 'sdk_only' || !!document.getElementById('installDirInput').value.trim();
+  const btn = document.getElementById('btnStartInstall');
+  if (btn) {
+    btn.disabled = !consent || busy || !hasDir;
+    btn.textContent = busy && isInstalling() ? t('btn_installing') : t('btn_start_install');
+  }
+}
+
+async function startAutoInstall() {
+  const consent = !!document.getElementById('installConsent').checked;
+  if (!consent) return;
+  document.getElementById('installDoneBanner').style.display = 'none';
+  document.getElementById('installErrBanner').style.display = 'none';
+  document.getElementById('installProgWrap').style.display = 'block';
+  document.getElementById('btnCancelInstall').style.display = 'inline-block';
+  document.getElementById('installProgFill').style.width = '2%';
+  document.getElementById('installProgPct').textContent = '2%';
+
+  const payload = {
+    consent: true,
+    mode: installMode,
+    install_dir: document.getElementById('installDirInput').value.trim(),
+  };
+  const res = await api('/api/auto_install', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    document.getElementById('installErrBanner').style.display = 'block';
+    document.getElementById('installErrBanner').textContent = res.error || res.message;
+    document.getElementById('btnCancelInstall').style.display = 'none';
+  }
+  updateInstallBtnState();
+}
+
+async function cancelAutoInstall() {
+  await api('/api/cancel_install', { method: 'POST' });
+}
+
+document.getElementById('installDirInput').addEventListener('input', () => {
+  updateInstallPreview();
+  updateInstallBtnState();
+});
+
+/* ==================== SETTINGS & FILE PICKERS ==================== */
+async function browseExe(kind, inputId) {
+  const res = await api('/api/browse_exe', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ kind })
+  });
+  if (res.path) document.getElementById(inputId).value = res.path;
+}
+async function browseFolder(inputId, title) {
+  const cur = document.getElementById(inputId).value.trim();
+  const res = await api('/api/browse_folder', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ current: cur, title })
+  });
+  if (res.path) document.getElementById(inputId).value = res.path;
+}
+async function autoDetectEnv() {
+  const res = await api('/api/autodetect', { method: 'POST' });
+  if (res.ok) {
+    lastState = Object.assign(lastState || {}, { config: res.config, raw_config: res.raw_config });
+    fillSettingsForm(lastState);
+    cfgLoaded = false;
+    await pollState();
+  }
+}
+async function saveSettingsModal() {
+  const langVal = document.getElementById('cfgLang').value || 'en';
+  const payload = {
+    language: langVal,
+    blender_exe: document.getElementById('cfgBlender').value.trim(),
+    models_dir: document.getElementById('cfgModelsDir').value.trim() || 'models',
+    hd2_mods_dir: document.getElementById('cfgModsDir').value.trim(),
+    output_zip: document.getElementById('cfgOutZip').value.trim() || 'output/WeaponCharmStudio_Pack.zip',
+  };
+  const res = await api('/api/config', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+  if (res.ok) {
+    applyLanguage(langVal);
+    cfgLoaded = false;
+    closeSettings();
+    await pollState();
+  }
+}
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  return await r.json();
+}
+
+async function browseModel() {
+  const res = await api('/api/browse_model', { method: 'POST' });
+  if (res.path) {
+    document.getElementById('modelPath').value = res.path;
+    inspectModel();
+  }
+}
+
+async function inspectModel() {
+  const mp = document.getElementById('modelPath').value.trim();
+  if (!mp) return alert(t('alt_pick_model'));
+  const res = await api('/api/inspect', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ model_path: mp })
+  });
+  if (!res.ok) alert(res.error || res.message);
+}
+
+function getCheckedMeshSet() {
+  return new Set(Array.from(document.querySelectorAll('.mesh-cb:checked')).map(cb => cb.value));
+}
+
+function sync3dMeshes() {
+  if (window.Studio3D) {
+    window.Studio3D.setVisibleMeshes(getCheckedMeshSet());
+  }
+}
+
+function getSelectedAnimDur() {
+  const val = document.getElementById('animSelect').value;
+  return animDurMap[val] || 0;
+}
+
+function resetTrimInputsForAnim(animName) {
+  const dur = animDurMap[animName] || 0;
+  const tsEl = document.getElementById('trimStart');
+  const teEl = document.getElementById('trimEnd');
+  const scEl = document.getElementById('animScrub');
+  tsEl.value = '0.0';
+  tsEl.max = dur.toFixed(2);
+  teEl.value = dur.toFixed(2);
+  teEl.max = dur.toFixed(2);
+  if (scEl) {
+    scEl.min = 0;
+    scEl.max = Math.max(0.01, dur).toFixed(2);
+    scEl.value = 0;
+  }
+  const rd = document.getElementById('timeReadout');
+  if (rd) rd.textContent = `0.00 / ${dur.toFixed(2)}s`;
+}
+
+function getCurrentTrimPair() {
+  const dur = getSelectedAnimDur();
+  if (!dur) return { start_s: null, end_s: null, isTrimmed: false };
+  let ts = Math.max(0, parseFloat(document.getElementById('trimStart').value) || 0);
+  let te = parseFloat(document.getElementById('trimEnd').value);
+  if (isNaN(te) || te <= 0) te = dur;
+  ts = Math.min(ts, Math.max(0, dur - 0.05));
+  te = Math.max(ts + 0.05, Math.min(dur, te));
+  const isTrimmed = (ts > 0.02 || te < dur - 0.03);
+  return {
+    start_s: isTrimmed ? Number(ts.toFixed(2)) : null,
+    end_s: isTrimmed ? Number(te.toFixed(2)) : null,
+    tS: ts,
+    tE: te,
+    isTrimmed,
+  };
+}
+
+function onAnimChange() {
+  const val = document.getElementById('animSelect').value;
+  resetTrimInputsForAnim(val);
+  if (window.Studio3D) {
+    window.Studio3D.playAnimation(val, 0, null);
+    const btn = document.getElementById('btn3dPlay');
+    if (btn) btn.textContent = '⏸';
+    const hud = document.getElementById('viewer3dHud');
+    if (hud) hud.textContent = `3D Preview · Anim: ${val === '__STATIC__' ? 'Static' : val}`;
+  }
+}
+
+function onTrimInput() {
+  const val = document.getElementById('animSelect').value;
+  if (!val || val === '__STATIC__') return;
+  const { tS, tE, isTrimmed } = getCurrentTrimPair();
+  if (window.Studio3D) {
+    window.Studio3D.setTrimRange(tS, tE);
+    const hud = document.getElementById('viewer3dHud');
+    if (hud) hud.textContent = `3D Preview · ${val}${isTrimmed ? ` [${tS.toFixed(1)}–${tE.toFixed(1)}s]` : ''}`;
+  }
+}
+
+function resetTrimRange() {
+  const val = document.getElementById('animSelect').value;
+  resetTrimInputsForAnim(val);
+  if (window.Studio3D) window.Studio3D.setTrimRange(0, null);
+  onTrimInput();
+}
+
+function onScrubInput(valStr) {
+  const tVal = parseFloat(valStr) || 0;
+  if (window.Studio3D) window.Studio3D.seekTo(tVal);
+}
+
+function markTrimStart() {
+  if (!window.Studio3D) return;
+  const { time, duration } = window.Studio3D.getCurrentTime();
+  if (!duration) return;
+  const teEl = document.getElementById('trimEnd');
+  let te = parseFloat(teEl.value) || duration;
+  const ts = Math.min(time, Math.max(0, duration - 0.05));
+  document.getElementById('trimStart').value = ts.toFixed(2);
+  if (te <= ts + 0.05) teEl.value = Math.min(duration, ts + 0.5).toFixed(2);
+  onTrimInput();
+}
+
+function markTrimEnd() {
+  if (!window.Studio3D) return;
+  const { time, duration } = window.Studio3D.getCurrentTime();
+  if (!duration) return;
+  const tsEl = document.getElementById('trimStart');
+  let ts = parseFloat(tsEl.value) || 0;
+  const te = Math.max(0.05, Math.min(duration, time));
+  document.getElementById('trimEnd').value = te.toFixed(2);
+  if (ts >= te - 0.05) tsEl.value = Math.max(0, te - 0.5).toFixed(2);
+  onTrimInput();
+}
+
+function onMouthSyncToggle() {
+  if (window.Studio3D) {
+    window.Studio3D.setAutoMouthSync(!!document.getElementById('animateMouth').checked);
+  }
+}
+
+function onYawChange() {
+  if (window.Studio3D) {
+    window.Studio3D.setYaw(parseFloat(document.getElementById('yawDeg').value) || 0);
+  }
+}
+
+function toggle3dPlay() {
+  if (!window.Studio3D) return;
+  const playing = window.Studio3D.togglePlay();
+  document.getElementById('btn3dPlay').textContent = playing ? '⏸' : '▶';
+}
+function reset3dCam() { if (window.Studio3D) window.Studio3D.resetCamera(); }
+function toggle3dGrid() { if (window.Studio3D) window.Studio3D.toggleGrid(); }
+function toggle3dLight() { if (window.Studio3D) window.Studio3D.toggleBrightness(); }
+
+function highlightMeshRow(meshName, toggleIt = false) {
+  const rows = document.querySelectorAll('#meshList .mesh-item');
+  rows.forEach(r => r.classList.remove('picked'));
+  for (const r of rows) {
+    const cb = r.querySelector('.mesh-cb');
+    if (cb && cb.value === meshName) {
+      r.classList.add('picked');
+      r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (toggleIt) {
+        cb.checked = !cb.checked;
+        sync3dMeshes();
+      }
+      const badge = document.getElementById('viewer3dPick');
+      if (badge) {
+        badge.style.display = 'inline-block';
+        badge.textContent = `Mesh: ${meshName} (${cb.checked ? t('shown_word') : t('hidden_word')}) · ${t('dbl_toggle_hint')}`;
+      }
+      break;
+    }
+  }
+}
+
+function renderAnimSeq() {
+  const wrap = document.getElementById('animSeqWrap');
+  const list = document.getElementById('animSeqList');
+  const cnt = document.getElementById('seqCount');
+  if (!wrap || !list) return;
+  if (!animSeq.length) {
+    wrap.style.display = 'none';
+    list.innerHTML = '';
+    return;
+  }
+  wrap.style.display = 'block';
+  cnt.textContent = animSeq.length;
+  list.innerHTML = '';
+  animSeq.forEach((it, idx) => {
+    const row = document.createElement('div');
+    row.className = 'seq-row';
+    const trimTag = (it.start_s != null || it.end_s != null)
+      ? `<span class="tag trim">${(it.start_s || 0).toFixed(1)}–${it.end_s != null ? it.end_s.toFixed(1) : 'end'}s</span>`
+      : '';
+    row.innerHTML = `
+      <span><b>${idx + 1}.</b> ${it.name} ${trimTag} <span class="tag">×${it.repeat}</span></span>
+      <div class="seq-btns">
+        <button class="small" onclick="moveAnimSeq(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+        <button class="small" onclick="moveAnimSeq(${idx}, 1)" ${idx === animSeq.length - 1 ? 'disabled' : ''}>↓</button>
+        <button class="small danger" onclick="removeAnimSeq(${idx})">×</button>
+      </div>`;
+    list.appendChild(row);
+  });
+}
+
+function addAnimToSeq() {
+  const nm = document.getElementById('animSelect').value;
+  if (!nm || nm === '__STATIC__') return alert(t('alt_pick_anim'));
+  const rep = parseInt(document.getElementById('animRepeat').value, 10) || 1;
+  const { start_s, end_s } = getCurrentTrimPair();
+  animSeq.push({ name: nm, repeat: rep, start_s, end_s });
+  renderAnimSeq();
+  previewAnimSeq();
+}
+
+function moveAnimSeq(idx, dir) {
+  const j = idx + dir;
+  if (j < 0 || j >= animSeq.length) return;
+  const tmp = animSeq[idx];
+  animSeq[idx] = animSeq[j];
+  animSeq[j] = tmp;
+  renderAnimSeq();
+  previewAnimSeq();
+}
+
+function removeAnimSeq(idx) {
+  animSeq.splice(idx, 1);
+  renderAnimSeq();
+  if (animSeq.length) previewAnimSeq();
+  else onAnimChange();
+}
+
+function clearAnimSeq() {
+  animSeq = [];
+  renderAnimSeq();
+  onAnimChange();
+}
+
+function previewAnimSeq() {
+  if (!window.Studio3D || !animSeq.length) return;
+  window.Studio3D.playSequence(animSeq);
+  const btn = document.getElementById('btn3dPlay');
+  if (btn) btn.textContent = '⏸';
+}
+
+function renderInspect(data) {
+  lastInspect = data;
+  animSeq = [];
+  animDurMap = {};
+  renderAnimSeq();
+  document.getElementById('inspectSection').style.display = 'block';
+  const base = data.model_path.split(/[\\/]/).pop().replace(/\.[^.]+$/, '');
+  document.getElementById('charmName').value = base;
+  document.getElementById('inspectStats').textContent =
+    `${data.meshes.length} ${t('meshes_word')} · ${data.animations.length} anim · ${data.bone_count} ${t('bones_word')}`;
+
+  const sel = document.getElementById('animSelect');
+  sel.innerHTML = '';
+  const optS = document.createElement('option');
+  optS.value = '__STATIC__'; optS.textContent = t('static_opt');
+  sel.appendChild(optS);
+  let bestAnim = '__STATIC__';
+  for (const a of data.animations) {
+    animDurMap[a.name] = Number(a.duration) || 0;
+    const o = document.createElement('option');
+    o.value = a.name;
+    const tag = (a.has_armature === false) ? t('root_only_tag') : '';
+    o.textContent = `${a.name} (${a.duration}s)${tag}`;
+    sel.appendChild(o);
+    if (bestAnim === '__STATIC__' && a.has_armature !== false && /tactical_start_random|cafe_idle|formation_pickup|victory_end|normal_idle|idle/i.test(a.name)) {
+      bestAnim = a.name;
+    }
+  }
+  if (bestAnim === '__STATIC__' && data.animations.length > 0) {
+    const firstArm = data.animations.find(a => a.has_armature !== false);
+    bestAnim = firstArm ? firstArm.name : data.animations[0].name;
+  }
+  sel.value = bestAnim;
+  resetTrimInputsForAnim(bestAnim);
+
+  renderMeshList();
+
+  const canvasEl = document.getElementById('viewer3dCanvas');
+  const imgEl = document.getElementById('inspectPreview');
+  const pickEl = document.getElementById('viewer3dPick');
+  if (pickEl) pickEl.style.display = 'none';
+
+  if (data.preview_glb && window.Studio3D) {
+    canvasEl.style.display = 'block';
+    imgEl.style.display = 'none';
+    window.Studio3D.init(canvasEl, {
+      onPickMesh: (name) => highlightMeshRow(name, false),
+      onToggleMesh: (name) => highlightMeshRow(name, true),
+      onStatus: (txt) => {
+        const hud = document.getElementById('viewer3dHud');
+        if (hud) hud.textContent = txt;
+      },
+      onTimeUpdate: (cur, dur) => {
+        const sc = document.getElementById('animScrub');
+        const rd = document.getElementById('timeReadout');
+        if (sc && dur > 0) {
+          if (Math.abs(parseFloat(sc.max) - dur) > 0.05) sc.max = dur.toFixed(2);
+          if (document.activeElement !== sc) sc.value = cur.toFixed(2);
+        }
+        if (rd) rd.textContent = `${cur.toFixed(2)} / ${dur.toFixed(2)}s`;
+      }
+    });
+    const glbUrl = '/api/file?path=' + encodeURIComponent(data.preview_glb) + '&t=' + Date.now();
+    const yaw = parseFloat(document.getElementById('yawDeg').value) || 16;
+    window.Studio3D.setAutoMouthSync(!!document.getElementById('animateMouth').checked);
+    window.Studio3D.loadModel(glbUrl, data.meshes, Array.from(getCheckedMeshSet()), bestAnim, yaw)
+      .catch(() => {
+        if (data.preview_png) {
+          canvasEl.style.display = 'none';
+          imgEl.style.display = 'block';
+          imgEl.src = '/api/image?path=' + encodeURIComponent(data.preview_png) + '&t=' + Date.now();
+        }
+      });
+  } else if (data.preview_png) {
+    canvasEl.style.display = 'none';
+    imgEl.style.display = 'block';
+    imgEl.src = '/api/image?path=' + encodeURIComponent(data.preview_png) + '&t=' + Date.now();
+  }
+}
+
+function renderMeshList() {
+  if (!lastInspect) return;
+  const ml = document.getElementById('meshList');
+  ml.innerHTML = '';
+  for (const m of lastInspect.meshes) {
+    const div = document.createElement('div');
+    div.className = 'mesh-item';
+    div.innerHTML = `
+      <label>
+        <input type="checkbox" class="mesh-cb" value="${m.name.replace(/"/g,'&quot;')}" ${m.default_keep ? 'checked' : ''}>
+        <span>${m.name}</span>
+      </label>
+      <span>
+        ${m.reason ? `<span class="tag warn">${m.reason}</span> ` : ''}
+        <span class="tag">${m.verts} v</span>
+      </span>`;
+    const cb = div.querySelector('.mesh-cb');
+    cb.addEventListener('change', () => sync3dMeshes());
+    div.addEventListener('mouseenter', () => {
+      if (window.Studio3D) window.Studio3D.hoverMesh(m.name);
+    });
+    div.addEventListener('mouseleave', () => {
+      if (window.Studio3D) window.Studio3D.hoverMesh(null);
+    });
+    ml.appendChild(div);
+  }
+  sync3dMeshes();
+}
+
+function setAllMeshes(v) {
+  document.querySelectorAll('.mesh-cb').forEach(cb => cb.checked = v);
+  sync3dMeshes();
+}
+function resetSmartMeshes() { renderMeshList(); }
+
+async function compileCharm() {
+  if (!lastInspect) return;
+  const keep = Array.from(document.querySelectorAll('.mesh-cb:checked')).map(cb => cb.value);
+  if (!keep.length) return alert(t('alt_pick_mesh'));
+  const trim = getCurrentTrimPair();
+  const body = {
+    model_path: lastInspect.model_path,
+    name: document.getElementById('charmName').value.trim() || 'Charm',
+    keep_meshes: keep,
+    animation: document.getElementById('animSelect').value,
+    anim_start_s: animSeq.length ? null : trim.start_s,
+    anim_end_s: animSeq.length ? null : trim.end_s,
+    animations: animSeq.length ? animSeq : [],
+    animate_mouth: !!document.getElementById('animateMouth').checked,
+    height_cm: parseFloat(document.getElementById('heightCm').value) || 4.8,
+    yaw_deg: parseFloat(document.getElementById('yawDeg').value) || 16,
+    brightness: parseFloat(document.getElementById('brightness').value) || 1.0,
+    max_bones: 64,
+  };
+  const res = await api('/api/compile_charm', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) alert(res.error || res.message);
+}
+
+async function toggleCharm(id, enabled) {
+  await api('/api/toggle_charm', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ id, enabled })
+  });
+  pollState();
+}
+
+async function renameCharm(id, oldName) {
+  const nn = prompt(t('prm_rename'), oldName);
+  if (!nn || !nn.trim()) return;
+  await api('/api/rename_charm', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ id, name: nn.trim() })
+  });
+  pollState();
+}
+
+async function deleteCharm(id, name) {
+  if (!confirm(t('cfm_delete', { name }))) return;
+  await api('/api/delete_charm', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ id })
+  });
+  pollState();
+}
+
+async function savePackConfig() {
+  await api('/api/config', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      pack_name: document.getElementById('packName').value,
+      output_zip: document.getElementById('outputZip').value,
+    })
+  });
+  alert(t('alt_saved_pack'));
+}
+
+async function buildPack() {
+  await api('/api/config', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      pack_name: document.getElementById('packName').value,
+      output_zip: document.getElementById('outputZip').value,
+    })
+  });
+  const res = await api('/api/build_pack', { method: 'POST' });
+  if (!res.ok) alert(res.error || res.message);
+}
+
+async function openOutputFolder() {
+  await api('/api/open_output_folder', { method: 'POST' });
+}
+
+function renderLibrary(lib) {
+  document.getElementById('libCount').textContent = lib.length;
+  const grid = document.getElementById('charmGrid');
+  if (!lib.length) {
+    grid.innerHTML = `<div style="color:var(--muted);font-size:12.5px;padding:18px;text-align:center;">${t('lib_empty')}</div>`;
+    return;
+  }
+  grid.innerHTML = '';
+  for (const c of lib) {
+    const row = document.createElement('div');
+    row.className = 'charm-row' + (c.enabled ? '' : ' off');
+    const imgUrl = c.fk_verify_png ? ('/api/image?path=' + encodeURIComponent(c.fk_verify_png)) : '';
+    const animTxt = c.animation === '__STATIC__' ? 'Static' : c.animation;
+    row.innerHTML = `
+      <div class="charm-thumb-sm">
+        ${imgUrl ? `<img src="${imgUrl}" alt="${c.name}">` : '<span style="color:var(--muted);font-size:10px;">—</span>'}
+      </div>
+      <div class="charm-info">
+        <div class="charm-name" title="${c.name}">${c.name}</div>
+        <div class="charm-meta" title="${animTxt}">${animTxt} (${Number(c.duration || 0).toFixed(2)}s)</div>
+        <div class="charm-meta">${(c.verts || 0).toLocaleString()} v · ${c.anim_bones || 0}/${c.bone_count || 0} ${t('bones_word')} · ${c.height_cm || 4.8}cm</div>
+      </div>
+      <div class="charm-ctrl">
+        <label style="margin:0;font-size:11px;display:flex;align-items:center;gap:4px;cursor:pointer;color:${c.enabled ? 'var(--ok)' : 'var(--muted)'};">
+          <input type="checkbox" ${c.enabled ? 'checked' : ''} onchange="toggleCharm('${c.id}', this.checked)">
+          <span>${c.enabled ? t('on_lbl') : t('off_lbl')}</span>
+        </label>
+        <div class="charm-ctrl-btns">
+          <button class="small" onclick="renameCharm('${c.id}', '${c.name.replace(/'/g,"\\'")}')">${t('btn_rename')}</button>
+          <button class="small danger" onclick="deleteCharm('${c.id}', '${c.name.replace(/'/g,"\\'")}')">${t('btn_delete')}</button>
+        </div>
+      </div>`;
+    grid.appendChild(row);
+  }
+}
+
+function renderEnvHealth(st) {
+  const h = (st.config && st.config.health) ? st.config.health : {};
+  const ep = document.getElementById('envPill');
+  const warn = document.getElementById('setupWarn');
+  if (h.blender_ok && h.hd2sdk_ok && h.texconv_ok) {
+    ep.className = 'pill ok';
+    ep.textContent = t('env_ok');
+    warn.style.display = 'none';
+  } else if (!h.blender_ok) {
+    ep.className = 'pill err';
+    ep.textContent = t('env_no_blender');
+    warn.style.display = 'block';
+    document.getElementById('setupWarnText').textContent = t('warn_no_blender');
+  } else if (!h.hd2sdk_ok) {
+    ep.className = 'pill busy';
+    ep.textContent = t('env_no_sdk');
+    warn.style.display = 'block';
+    document.getElementById('setupWarnText').textContent = t('warn_no_sdk');
+  }
+  const wh = document.getElementById('wizHealthGrid');
+  if (wh && document.getElementById('setupModal').classList.contains('open')) {
+    wh.innerHTML = buildHealthHtml(st);
+  }
+}
+
+async function pollState() {
+  try {
+    const st = await api('/api/state');
+    lastState = st;
+
+    if (!cfgLoaded) {
+      const savedLang = (st.config && st.config.language) ? st.config.language : 'en';
+      applyLanguage(savedLang);
+      document.getElementById('packName').value = st.config.pack_name || '';
+      document.getElementById('outputZip').value = (st.raw_config && st.raw_config.output_zip) || st.config.output_zip || '';
+      const qm = document.getElementById('quickModels');
+      qm.innerHTML = '';
+      for (const m of st.quick_models) {
+        const sp = document.createElement('span');
+        sp.className = 'chip';
+        sp.textContent = `${m.name} (${m.size_mb} MB)`;
+        sp.onclick = () => { document.getElementById('modelPath').value = m.path; };
+        qm.appendChild(sp);
+      }
+      cfgLoaded = true;
+
+      // Auto-open Setup Wizard ONCE on first load if Blender or HD2SDK is missing!
+      const h0 = (st.config && st.config.health) ? st.config.health : {};
+      if (!autoWizardShown && (!h0.blender_ok || !h0.hd2sdk_ok)) {
+        autoWizardShown = true;
+        openSetupWizard('auto');
+      }
+    }
+
+    renderEnvHealth(st);
+
+    const job = st.job;
+    const pill = document.getElementById('statusPill');
+    if (job.busy) {
+      pill.className = 'pill busy';
+      pill.textContent = t('status_running') + job.task;
+    } else if (job.last_error) {
+      pill.className = 'pill err';
+      pill.textContent = t('status_err');
+    } else {
+      pill.className = 'pill ok';
+      pill.textContent = t('status_ready');
+    }
+
+    ['btnInspect','btnCompile','btnBuildPack','btnBrowse'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = !!job.busy;
+    });
+
+    // Live auto-install progress bar sync
+    if (job.progress) {
+      const pw = document.getElementById('installProgWrap');
+      pw.style.display = 'block';
+      document.getElementById('installProgFill').style.width = `${job.progress.pct || 0}%`;
+      document.getElementById('installProgPct').textContent = `${job.progress.pct || 0}%`;
+      document.getElementById('installProgText').textContent = (currentLang === 'vi' ? job.progress.vi : job.progress.en) || '';
+    }
+    const cancelBtn = document.getElementById('btnCancelInstall');
+    if (cancelBtn) cancelBtn.style.display = isInstalling() ? 'inline-block' : 'none';
+    const closeWiz = document.getElementById('btnCloseWiz');
+    if (closeWiz) closeWiz.disabled = isInstalling();
+    updateInstallBtnState();
+
+    const logEl = document.getElementById('logBox');
+    const txt = (job.logs && job.logs.length) ? job.logs.join('\n') : t('console_idle');
+    if (logEl.textContent !== txt) {
+      logEl.textContent = txt;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    if (st.pack_exists) {
+      const pb = document.getElementById('packBanner');
+      pb.style.display = 'block';
+      pb.textContent = `${t('pack_ready')}${st.config.output_zip} (${st.pack_size_mb} MB)`;
+    }
+
+    if (lastBusy && !job.busy) {
+      if (job.last_result && job.last_result.kind === 'inspect') {
+        renderInspect(job.last_result.data);
+      } else if (job.last_result && job.last_result.kind === 'auto_install') {
+        const ins = job.last_result.install || {};
+        const db = document.getElementById('installDoneBanner');
+        db.style.display = 'block';
+        db.textContent = t('wiz_done_msg', { bver: ins.blender_ver || 'Blender 4.5', sver: ins.sdk_ver || 'HD2SDK-AQ-Edition' });
+        await refreshSetupInfo();
+      } else if (job.last_error && document.getElementById('setupModal').classList.contains('open')) {
+        const eb = document.getElementById('installErrBanner');
+        eb.style.display = 'block';
+        eb.textContent = job.last_error;
+      }
+    }
+    lastBusy = !!job.busy;
+    renderLibrary(st.library);
+  } catch (e) {}
+}
+
+applyLanguage('en');
+pollState();
+setInterval(pollState, 1200);
+</script>
+</body>
+</html>

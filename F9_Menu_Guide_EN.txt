@@ -1,0 +1,77 @@
+========================================================================
+  HD2 WEAPON CHARM STUDIO v3.5 - IN-GAME MENU GUIDE (F9 · Lua v3.2.4)
+========================================================================
+
+REQUIREMENT:
+  - Chef Shared Loader >= 1.4.0
+  - Works on ALL Primary, Secondary, and Support weapons (0 conflicts)
+  - Automatically hides charms on dropped ground weapons for max FPS
+
+HOW TO OPEN:
+  Press [F9] in-game -> select "WEAPON CHARM STUDIO"
+
+CONTROLS:
+  [F9]         Open / Close mod menu
+  [Up / Down]  Navigate menu
+  [Left/Right] Adjust slider / Change option / Fold or Expand section
+  [Enter]      Activate button or capture a Hotkey
+  [Delete]     Reset highlighted option to default (sets Hotkeys to OFF)
+
+------------------------------------------------------------------------
+1. CURRENT GUN (AUTO-SAVED PER WEAPON)
+------------------------------------------------------------------------
+Automatically detects the exact gun in your hands. Every change applies
+live and auto-saves for that specific weapon (no Save button needed).
+Switching guns (1 / 2 / 3) automatically loads that gun's own settings.
+
+  * Charm                     : Pick a custom charm for the gun in your
+                                hands (or leave on "Use Default").
+  * Show On This Gun          : Toggle charm ON / OFF for this gun only.
+  * Size (%)                  : Scale the charm (30% - 240%).
+  * Left (-) / Right (+)      : Move left or right in mm
+                                (default sits snug on the left side).
+  * Back (-) / Forward (+)    : Move toward stock (-) or muzzle (+) mm.
+  * Down (-) / Up (+)         : Move lower (-) or higher (+) in mm.
+  * Rotate Yaw (deg)          : Turn charm left/right (-180 to +180 deg).
+
+------------------------------------------------------------------------
+2. GLOBAL SETTINGS
+------------------------------------------------------------------------
+  * Default Charm             : Fallback charm used on any gun set to
+                                "Use Default".
+  * Animation Speed           : Playback speed (0.0 = freeze pose,
+                                1.0 = normal, up to 2.5).
+  * Show On                   : Controls which weapons display charms
+                                (dropped ground guns ALWAYS auto-hide!):
+      - "My Equipped Guns"    : (Default) Only weapons equipped on YOU
+                                (in-hand + holstered on back/hip).
+      - "Held Gun Only"       : Only the 1 gun currently in your hands.
+      - "All Equipped (Co-op)": Your & teammates' equipped guns (<=30m).
+  * Quick Switch Charm Hotkey : (Default: OFF) Bind any key, combo
+                                (e.g. Ctrl+F6), or gamepad button.
+                                Close F9 and press anytime to instantly
+                                swap to the next charm on your held gun
+                                while keeping its exact saved position,
+                                size, and angle! (Auto-saves per gun.)
+
+------------------------------------------------------------------------
+3. MORE: TILT, RESET & COPY   (press [Right Arrow] to expand)
+------------------------------------------------------------------------
+  * Tilt Pitch (deg)          : Tilt charm forward/backward for this gun.
+  * Tilt Roll (deg)           : Tilt charm sideways for this gun.
+  * Reset This Gun To Default : Restore default left-side position for
+                                the gun currently in your hands.
+  * Use This Position As      : Copy current gun's position/size/angle
+    Default For All Guns        as the new default for new guns.
+  * Previous Charm Hotkey     : (Default: OFF) Hotkey to cycle backward
+                                to the previous charm on your held gun.
+  * Toggle Charm On/Off Hotkey: (Default: OFF) Hotkey to quickly hide or
+                                show the charm on your held gun.
+
+------------------------------------------------------------------------
+4. MORE: WEAPON GROUPS (ON / OFF)   (press [Right Arrow] to expand)
+------------------------------------------------------------------------
+  * Primary Guns              : Toggle charms ON / OFF for all Primaries.
+  * Secondary Guns (Pistols)  : Toggle charms ON / OFF for all Pistols.
+  * Support Guns (Heavy)      : Toggle charms ON / OFF for all Support.
+========================================================================

@@ -1,0 +1,499 @@
+{
+  "1fa1f596769225c2": {
+    "name": "(path not in hashes.txt)",
+    "scope": "combat4",
+    "all": [
+      "combat4",
+      "reflex_mk2",
+      "tube15",
+      "tube2"
+    ]
+  },
+  "439f9e65c18567da": {
+    "name": "(path not in hashes.txt)",
+    "scope": "combat4",
+    "all": [
+      "combat4",
+      "reflex_mk2",
+      "tube15",
+      "tube2"
+    ]
+  },
+  "02cd7321cd8445f5": {
+    "name": "(path not in hashes.txt)",
+    "scope": "tube2",
+    "all": [
+      "tube2"
+    ]
+  },
+  "b9c209b4f99b5335": {
+    "name": "(path not in hashes.txt)",
+    "scope": "tube2",
+    "all": [
+      "tube2"
+    ]
+  },
+  "076dd5d4f4360204": {
+    "name": "arc_shotgun",
+    "scope": "reflex",
+    "all": [
+      "reflex"
+    ]
+  },
+  "96de9cd50f7306e6": {
+    "name": "arc_thrower",
+    "scope": "support_holo",
+    "all": [
+      "support_holo"
+    ]
+  },
+  "968211c0033dce64": {
+    "name": "assault_rifle",
+    "scope": "combat4",
+    "all": [
+      "combat4",
+      "iron",
+      "reflex",
+      "reflex_mk2",
+      "tube15",
+      "tube2"
+    ]
+  },
+  "a955c4ea6f6d4203": {
+    "name": "assault_rifle_grenadier",
+    "scope": "tube2",
+    "all": [
+      "tube2"
+    ]
+  },
+  "bc29613666df696b": {
+    "name": "assault_rifle_karbin",
+    "scope": "reflex",
+    "all": [
+      "reflex"
+    ]
+  },
+  "a7ee1ebf58fcdf1f": {
+    "name": "assault_rifle_patriot",
+    "scope": "reflex_mk2",
+    "all": [
+      "reflex_mk2"
+    ]
+  },
+  "ce063aa33d95a812": {
+    "name": "assault_rifle_rico",
+    "scope": "tube2",
+    "all": [
+      "tube2"
+    ]
+  },
+  "a8a91eb54892b6b2": {
+    "name": "assault_rifle_risk",
+    "scope": "tube2",
+    "all": [
+      "tube2"
+    ]
+  },
+  "708ea298c82093d0": {
+    "name": "assault_rifle_whisper",
+    "scope": "reflex_mk2",
+    "all": [
+      "reflex_mk2"
+    ]
+  },
+  "46183b50961d1328": {
+    "name": "assault_shotgun",
+    "scope": "reflex",
+    "all": [
+      "reflex",
+      "reflex_mk2",
+      "tube15",
+      "tube2"
+    ]
+  },
+  "c12a34f375bd5a87": {
+    "name": "assault_shotgun_incendiary",
+    "scope": "holo",
+    "all": [
+      "holo"
+    ]
+  },
+  "3575aabc5f1f9326": {
+    "name": "automatic_pistol",
+    "scope": "pistol_reflex",
+    "all": [
+      "pistol_reflex"
+    ]
+  },
+  "5fecab819f96a3e8": {
+    "name": "battle_rifle",
+    "scope": "tube2",
+    "all": [
+      "tube2"
+    ]
+  },
+  "0f83639ab8c86165": {
+    "name": "battle_rifle_ceremonial",
+    "scope": "combat4",
+    "all": [
+      "combat4"
+    ]
+  },
+  "0b882808c6f498e8": {
+    "name": "caustic_dart_gun",
+    "scope": "reflex_mk2",
+    "all": [
+      "reflex_mk2"
+    ]
+  },
+  "f49227a0630a3f7f": {
+    "name": "crossbow_greyfax",
+    "scope": "tube15",
+    "all": [
+      "tube15"
+    ]
+  },
+  "a32621e3bde13379": {
+    "name": "drone_mg_weapon",
+    "scope": "sniper10",
+    "all": [
+      "sniper10",
+      "tube15"
+    ]
+  },
+  "416d053372c4e433": {
+    "name": "energy_revolver",
+    "scope": "pistol_reflex",
+    "all": [
+      "pistol_reflex"
+    ]
+  },
+  "39ab99895147a3bf": {
+    "name": "flamethrower",
+    "scope": "sniper10",
+    "all": [
+      "sniper10",
+      "tube15"
+    ]
+  },
+  "085c1edb038ec24e": {
+    "name": "frv_mg",
+    "scope": "reflex_mk2",
+    "all": [
+      "reflex_mk2"
+    ]
+  },
+  "02eecd0b1fa49630": {
+    "name": "grenade_launcher",
+    "scope": "holo",
+    "all": [
+      "holo"
+    ]
+  },
+  "fe3b29b2cfa63f9b": {
+    "name": "grenade_launcher_tactical",
+    "scope": "holo",
+    "all": [
+      "holo"
+    ]
+  },
+  "52e4334e6a128caf": {
+    "name": "grenade_pistol",
+    "scope": "pistol_reflex",
+    "all": [
+      "pistol_reflex"
+    ]
+  },
+  "3828e2051aa9e897": {
+    "name": "harpoon_gun",
+    "scope": "tube15",
+    "all": [
+      "tube15"
+    ]
+  },
+  "2152d5147b0ac418": {
+    "name": "heavy_mg",
+    "scope": "reflex_mk2",
+    "all": [
+      "reflex_mk2"
+    ]
+  },
+  "80f1a156d9fa1e36": {
+    "name": "jet_rifle",
+    "scope": "reflex",
+    "all": [
+      "reflex",
+      "tube15",
+      "tube2"
+    ]
+  },
+  "7b06196e90154c88": {
+    "name": "laser_pistol",
+    "scope": "pistol_reflex",
+    "all": [
+      "pistol_reflex"
+    ]
+  },
+  "27ee1ed8f6fb6356": {
+    "name": "laser_rifle",
+    "scope": "reflex",
+    "all": [
+      "reflex",
+      "tube15",
+      "tube2"
+    ]
+  },
+  "7e3145a5baa4b948": {
+    "name": "laser_rifle_charge",
+    "scope": "tube2",
+    "all": [
+      "tube2"
+    ]
+  },
+  "73d84eaae8c75342": {
+    "name": "laser_rifle_ion",
+    "scope": "combat4",
+    "all": [
+      "combat4"
+    ]
+  },
+  "8645f167b3c813a2": {
+    "name": "laser_rifle_long",
+    "scope": "tube2",
+    "all": [
+      "tube2"
+    ]
+  },
+  "295beb26dc4f8ff1": {
+    "name": "laser_rifle_long_hotshot",
+    "scope": "tube2",
+    "all": [
+      "tube2"
+    ]
+  },
+  "3c86e871923f3970": {
+    "name": "laser_shotgun",
+    "scope": "tube15",
+    "all": [
+      "tube15"
+    ]
+  },
+  "c85f576d5e086147": {
+    "name": "laser_smg_blaster",
+    "scope": "tube2",
+    "all": [
+      "tube2"
+    ]
+  },
+  "80932fa0ed6901d3": {
+    "name": "lat_oneshot",
+    "scope": "iron",
+    "all": [
+      "iron"
+    ]
+  },
+  "e6d932be83729076": {
+    "name": "lever_action_rifle_01",
+    "scope": "combat4",
+    "all": [
+      "combat4"
+    ]
+  },
+  "a6a735accb4a327f": {
+    "name": "lmg_stalwart",
+    "scope": "combat4",
+    "all": [
+      "combat4",
+      "reflex_mk2",
+      "tube15",
+      "tube2"
+    ]
+  },
+  "027dec442cc26a90": {
+    "name": "machine_pistol_bull",
+    "scope": "pistol_reflex",
+    "all": [
+      "pistol_reflex"
+    ]
+  },
+  "11c27d3babb38956": {
+    "name": "machinegun",
+    "scope": "combat4",
+    "all": [
+      "combat4",
+      "iron",
+      "reflex_mk2",
+      "sniper10",
+      "tube15",
+      "tube2"
+    ]
+  },
+  "e5796355a8fd67e0": {
+    "name": "marksman_rifle_drake",
+    "scope": "combat4",
+    "all": [
+      "combat4",
+      "sniper10"
+    ]
+  },
+  "f0338468dcdb6a6c": {
+    "name": "marksman_rifle_justice",
+    "scope": "combat4",
+    "all": [
+      "combat4"
+    ]
+  },
+  "03e67a19b07c6523": {
+    "name": "marksman_rifle_vigilance",
+    "scope": "combat4",
+    "all": [
+      "combat4",
+      "sniper10"
+    ]
+  },
+  "4e4a613eb9bf5c24": {
+    "name": "personal_defense_weapon",
+    "scope": "iron",
+    "all": [
+      "iron",
+      "reflex",
+      "tube15",
+      "tube2"
+    ]
+  },
+  "9eb160830321bfd6": {
+    "name": "pistol_cricket",
+    "scope": "reflex",
+    "all": [
+      "reflex"
+    ]
+  },
+  "eea5e3cef1e12c14": {
+    "name": "plasma_rifle",
+    "scope": "tube15",
+    "all": [
+      "tube15"
+    ]
+  },
+  "006e44327bb953fe": {
+    "name": "pump_grenade_launcher",
+    "scope": "reflex",
+    "all": [
+      "reflex"
+    ]
+  },
+  "41eac4a03987faa0": {
+    "name": "pump_shotgun",
+    "scope": "reflex",
+    "all": [
+      "reflex",
+      "tube15",
+      "tube2"
+    ]
+  },
+  "d323de60855898ac": {
+    "name": "pump_shotgun_dragon",
+    "scope": "reflex",
+    "all": [
+      "reflex"
+    ]
+  },
+  "05d8d8c073b9d502": {
+    "name": "pump_shotgun_plasma",
+    "scope": "holo",
+    "all": [
+      "holo"
+    ]
+  },
+  "2e9d0bdc48b09e60": {
+    "name": "railgun",
+    "scope": "support_holo",
+    "all": [
+      "support_holo"
+    ]
+  },
+  "8d3d52a3b2f19402": {
+    "name": "revolver_pistol",
+    "scope": "reflex",
+    "all": [
+      "reflex"
+    ]
+  },
+  "52071f49263415e4": {
+    "name": "shotgun_doublebarrel",
+    "scope": "reflex",
+    "all": [
+      "reflex"
+    ]
+  },
+  "9571ca51f0daf35b": {
+    "name": "smg_defender",
+    "scope": "reflex",
+    "all": [
+      "reflex"
+    ]
+  },
+  "94bd931b5fb4ee95": {
+    "name": "smg_rhino",
+    "scope": "holo",
+    "all": [
+      "holo"
+    ]
+  },
+  "186ea95de7306b1a": {
+    "name": "smg_solvent",
+    "scope": "reflex",
+    "all": [
+      "reflex"
+    ]
+  },
+  "89c5493e08ca4207": {
+    "name": "sniper_rifle",
+    "scope": "sniper10",
+    "all": [
+      "sniper10",
+      "tube15"
+    ]
+  },
+  "41f2def484634b59": {
+    "name": "sniper_rifle_simo",
+    "scope": "sniper10",
+    "all": [
+      "sniper10"
+    ]
+  },
+  "05e4e5c2db6e44a2": {
+    "name": "standard_pistol",
+    "scope": "combat4",
+    "all": [
+      "combat4",
+      "reflex",
+      "reflex_mk2",
+      "tube15",
+      "tube2"
+    ]
+  },
+  "d6b1fb05b9109353": {
+    "name": "stim_pistol",
+    "scope": "iron",
+    "all": [
+      "iron"
+    ]
+  },
+  "f992ce97577c8a7f": {
+    "name": "volley_gun",
+    "scope": "tube2",
+    "all": [
+      "tube2"
+    ]
+  },
+  "03f31caf3a7d8f4e": {
+    "name": "zipper_grenade",
+    "scope": "reflex",
+    "all": [
+      "reflex",
+      "tube15",
+      "tube2"
+    ]
+  }
+}
